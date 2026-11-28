@@ -1,0 +1,121 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
+import { toast } from "sonner";
+import {
+  initialProducts,
+  initialOrders,
+  changeQuantity,
+  type Product,
+  type DemoOrder,
+} from "./catalog";
+
+type Store = {
+  products: Product[];
+  setProducts: Dispatch<SetStateAction<Product[]>>;
+  cart: Record<string, number>;
+  add: (id: string, amount?: number) => void;
+  clearCart: () => void;
+  favorites: string[];
+  favorite: (id: string) => void;
+  orders: DemoOrder[];
+  setOrders: Dispatch<SetStateAction<DemoOrder[]>>;
+  location: string;
+  setLocation: (v: string) => void;
+  role: string;
+  setRole: (v: string) => void;
+  points: number;
+  setPoints: Dispatch<SetStateAction<number>>;
+};
+
+const Context = createContext<Store | null>(null);
+
+export function DemoProvider({ children }: { children: ReactNode }) {
+  const [products, setProducts] = useState(initialProducts);
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [orders, setOrders] = useState(initialOrders);
+  const [location, setLocation] = useState("Kathmandu");
+  const [role, setRole] = useState("Customer");
+  const [points, setPoints] = useState(1250);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dovan-demo-v1");
+      if (saved) {
+        const v = JSON.parse(saved);
+        if (v.cart) setCart(v.cart);
+        if (Array.isArray(v.favorites)) setFavorites(v.favorites);
+        if (Array.isArray(v.orders)) setOrders(v.orders);
+        if (Array.isArray(v.products)) setProducts(v.products);
+        if (v.location) setLocation(v.location);
+        if (typeof v.points === "number") setPoints(v.points);
+      }
+    } catch {
+      /* Invalid saved demo state is safely replaced. */
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) {
+      try {
+        window.localStorage?.setItem?.(
+          "dovan-demo-v1",
+          JSON.stringify({ cart, favorites, orders, products, location, points }),
+        );
+      } catch {
+        /* Storage may be unavailable in restricted browsing contexts. */
+      }
+    }
+  }, [ready, cart, favorites, orders, products, location, points]);
+
+  const add = (id: string, amount = 1) => {
+    const product = products.find((p) => p.id === id);
+    if (!product) return;
+    setCart((old) => changeQuantity(old, id, amount, product.stock));
+    if (amount > 0) toast.success(`${product.name} added to cart`);
+  };
+
+  const favorite = (id: string) =>
+    setFavorites((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
+
+  return (
+    <Context.Provider
+      value={{
+        products,
+        setProducts,
+        cart,
+        add,
+        clearCart: () => setCart({}),
+        favorites,
+        favorite,
+        orders,
+        setOrders,
+        location,
+        setLocation,
+        role,
+        setRole,
+        points,
+        setPoints,
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+
+export function useDemo() {
+  const context = useContext(Context);
+  if (!context) throw new Error("DemoProvider is required");
+  return context;
+}

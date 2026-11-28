@@ -1,0 +1,14 @@
+AGENTS.md
+roadmap.md
+node_modules
+dist
+.next
+out
+.vercel
+.output
+.vinxi
+next-env.d.ts
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+routeTree.gen.ts

@@ -183,7 +183,7 @@ export function HeroBannerManager() {
           activeIndex={safeIndex}
           onSlideChange={setPreviewIndex}
           autoPlay={false}
-          className="!mt-0"
+          className="rounded-lg"
         />
 
         {activeSlide && (

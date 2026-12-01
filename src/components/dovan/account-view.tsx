@@ -40,12 +40,16 @@ export const accountPages = [
 ] as const;
 
 export function AccountView({ section }: { section: string }) {
-  const { products, favorites, orders, points, setPoints } = useDemo();
-  const [profile, setProfile] = useState({
-    name: "Abishek Stha",
-    email: "abishek.stha@example.com",
-    phone: "9841234567",
-  });
+  const { products, favorites, orders, points, setPoints, profile, setProfile, location, setLocation } =
+    useDemo();
+  const [draftProfile, setDraftProfile] = useState(profile);
+  const initials =
+    profile.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "DV";
   const [addresses, setAddresses] = useState([
     {
       id: 1,
@@ -101,7 +105,7 @@ export function AccountView({ section }: { section: string }) {
         <aside>
           <div className="flex gap-3 items-center pb-5 mb-4 border-b border-border">
             <span className="w-10 h-10 rounded-full bg-secondary text-primary grid place-items-center font-semibold">
-              AS
+              {initials}
             </span>
             <div>
               <strong className="text-sm">{profile.name}</strong>
@@ -131,43 +135,102 @@ export function AccountView({ section }: { section: string }) {
           </p>
 
           {section === "profile" ? (
-            <form
-              className="max-w-xl"
-              onSubmit={(e) => {
-                e.preventDefault();
-                toast.success("Your profile has been updated.");
-              }}
-            >
-              <div className="form-grid">
-                {[
-                  ["name", "Full name"],
-                  ["email", "Email address"],
-                  ["phone", "Phone number"],
-                ].map(([key, label]) => {
-                  const k = key as keyof typeof profile;
-                  return (
+            <div className="space-y-6 max-w-3xl">
+              <div className="panel flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <span className="w-14 h-14 rounded-full bg-secondary text-primary grid place-items-center text-lg font-bold shrink-0">
+                    {initials}
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold">{profile.name}</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">{profile.email}</p>
+                    <p className="text-[11px] text-primary font-medium mt-1">
+                      Dovan community member · Since Nov 2026
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-6 text-center">
+                  <div>
+                    <strong className="block text-base">{orders.length}</strong>
+                    <span className="text-[11px] text-muted-foreground">Orders</span>
+                  </div>
+                  <div className="h-7 w-px bg-border" />
+                  <div>
+                    <strong className="block text-base">{favorites.length}</strong>
+                    <span className="text-[11px] text-muted-foreground">Favorites</span>
+                  </div>
+                  <div className="h-7 w-px bg-border" />
+                  <div>
+                    <strong className="block text-base">{points.toLocaleString()}</strong>
+                    <span className="text-[11px] text-muted-foreground">Points</span>
+                  </div>
+                </div>
+              </div>
+
+              <form
+                className="panel"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setProfile(draftProfile);
+                  toast.success("Your profile has been updated.");
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 mb-5">
+                  <div>
+                    <h3 className="text-sm font-bold">Personal information</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Keep your contact details and default city up to date.
+                    </p>
+                  </div>
+                </div>
+                <div className="form-grid">
+                  {(
+                    [
+                      ["name", "Full name", "text"],
+                      ["email", "Email address", "email"],
+                      ["phone", "Phone number", "text"],
+                    ] as const
+                  ).map(([key, label, type]) => (
                     <label key={key} className="form-field">
                       {label}
                       <input
                         required
-                        type={key === "email" ? "email" : "text"}
-                        value={profile[k]}
-                        onChange={(e) => setProfile({ ...profile, [k]: e.target.value })}
+                        type={type}
+                        value={draftProfile[key]}
+                        onChange={(e) =>
+                          setDraftProfile({ ...draftProfile, [key]: e.target.value })
+                        }
                         {...(key === "phone" ? { pattern: "[0-9]{10}" } : { minLength: 2 })}
                       />
                     </label>
-                  );
-                })}
-                <label className="form-field">
-                  Member since
-                  <input value="November 2026" readOnly className="text-muted-foreground" />
-                </label>
-              </div>
-              <Button type="submit" className="mt-6">
-                Save changes
-                <Check />
-              </Button>
-            </form>
+                  ))}
+                  <label className="form-field">
+                    Delivery city
+                    <select value={location} onChange={(e) => setLocation(e.target.value)}>
+                      {["Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara"].map((city) => (
+                        <option key={city} value={city}>
+                          {city}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
+                  <div className="flex items-center gap-4 text-xs">
+                    <Link href="/account/addresses" className="text-primary font-medium hover:underline">
+                      Manage addresses →
+                    </Link>
+                    <Link href="/account/orders" className="text-primary font-medium hover:underline">
+                      View orders →
+                    </Link>
+                  </div>
+                  <Button type="submit">
+                    Save changes
+                    <Check size={15} />
+                  </Button>
+                </div>
+              </form>
+            </div>
           ) : section === "addresses" ? (
             <>
               <div className="flex justify-between mb-5">

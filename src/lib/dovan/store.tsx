@@ -24,6 +24,18 @@ import {
   type CmsPage,
 } from "./cms";
 
+export type DemoProfile = {
+  name: string;
+  email: string;
+  phone: string;
+};
+
+const initialProfile: DemoProfile = {
+  name: "Abishek Stha",
+  email: "abishek.stha@example.com",
+  phone: "9841234567",
+};
+
 type Store = {
   products: Product[];
   setProducts: Dispatch<SetStateAction<Product[]>>;
@@ -38,6 +50,8 @@ type Store = {
   setHeroSlides: Dispatch<SetStateAction<HeroSlide[]>>;
   pages: CmsPage[];
   setPages: Dispatch<SetStateAction<CmsPage[]>>;
+  profile: DemoProfile;
+  setProfile: Dispatch<SetStateAction<DemoProfile>>;
   location: string;
   setLocation: (v: string) => void;
   role: string;
@@ -55,6 +69,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState(initialOrders);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(initialHeroSlides);
   const [pages, setPages] = useState<CmsPage[]>(initialPages);
+  const [profile, setProfile] = useState<DemoProfile>(initialProfile);
   const [location, setLocation] = useState("Kathmandu");
   const [role, setRole] = useState("Customer");
   const [points, setPoints] = useState(1250);
@@ -71,6 +86,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(v.products)) setProducts(v.products);
         if (Array.isArray(v.heroSlides) && v.heroSlides.length > 0) setHeroSlides(v.heroSlides);
         if (Array.isArray(v.pages)) setPages(v.pages);
+        if (v.profile && typeof v.profile.name === "string") setProfile(v.profile);
         if (v.location) setLocation(v.location);
         if (typeof v.points === "number") setPoints(v.points);
       }
@@ -85,13 +101,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage?.setItem?.(
           "dovan-demo-v1",
-          JSON.stringify({ cart, favorites, orders, products, heroSlides, pages, location, points }),
+          JSON.stringify({ cart, favorites, orders, products, heroSlides, pages, profile, location, points }),
         );
       } catch {
         /* Storage may be unavailable in restricted browsing contexts. */
       }
     }
-  }, [ready, cart, favorites, orders, products, heroSlides, pages, location, points]);
+  }, [ready, cart, favorites, orders, products, heroSlides, pages, profile, location, points]);
 
   const add = (id: string, amount = 1) => {
     const product = products.find((p) => p.id === id);
@@ -119,6 +135,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setHeroSlides,
         pages,
         setPages,
+        profile,
+        setProfile,
         location,
         setLocation,
         role,

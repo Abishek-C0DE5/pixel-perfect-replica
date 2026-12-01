@@ -117,22 +117,6 @@ export function HeroCarousel({
 
       {count > 1 && (
         <>
-          <button
-            type="button"
-            className="hero-arrow hero-arrow-prev"
-            aria-label="Previous slide"
-            onClick={() => goTo(current - 1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            type="button"
-            className="hero-arrow hero-arrow-next"
-            aria-label="Next slide"
-            onClick={() => goTo(current + 1)}
-          >
-            <ChevronRight size={18} />
-          </button>
           <div className="hero-footer">
             {slides.map((slide, idx) => (
               <button
@@ -144,6 +128,28 @@ export function HeroCarousel({
                 onClick={() => goTo(idx)}
               />
             ))}
+          </div>
+          <div className="hero-controls">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 rounded-full bg-background/90 backdrop-blur-xs"
+              aria-label="Previous slide"
+              onClick={() => goTo(current - 1)}
+            >
+              <ChevronLeft size={15} />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 rounded-full bg-background/90 backdrop-blur-xs"
+              aria-label="Next slide"
+              onClick={() => goTo(current + 1)}
+            >
+              <ChevronRight size={15} />
+            </Button>
           </div>
         </>
       )}

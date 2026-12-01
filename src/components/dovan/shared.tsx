@@ -134,7 +134,7 @@ export function Modal({
 }
 
 export function Header() {
-  const { cart, products, favorites, add } = useDemo();
+  const { cart, products, favorites, profile, add } = useDemo();
   const [search, setSearch] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);

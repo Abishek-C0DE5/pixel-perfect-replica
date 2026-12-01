@@ -15,12 +15,16 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  Breadcrumb,
   Quantity,
   ProductGrid,
   SectionHeading,
   Empty,
 } from "@/components/dovan/shared";
+import {
+  ProductDetailsSection,
+  ProductQuestionsSection,
+  ProductReviewsSection,
+} from "@/components/dovan/product-sections";
 import { productImages } from "@/components/dovan/images";
 import { useDemo } from "@/lib/dovan/store";
 import { money } from "@/lib/dovan/catalog";
@@ -28,9 +32,7 @@ import { money } from "@/lib/dovan/catalog";
 export function ProductDetailView({ id }: { id: string }) {
   const { products, add, favorites, favorite } = useDemo();
   const [quantity, setQuantity] = useState(1);
-  const [tab, setTab] = useState("Description");
   const [gallery, setGallery] = useState(0);
-  const [review, setReview] = useState(false);
 
   const p = products.find((item) => item.id === id);
   if (!p) {
@@ -44,8 +46,7 @@ export function ProductDetailView({ id }: { id: string }) {
   const liked = favorites.includes(id);
 
   return (
-    <main className="container-dovan">
-      <Breadcrumb items={[p.category, p.name]} />
+    <main className="container-dovan pt-6">
       <div className="detail-layout">
         <div>
           <div className="detail-main-image">
@@ -138,95 +139,9 @@ export function ProductDetailView({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="tabs">
-        {["Description", "Product information", "Reviews"].map((x) => (
-          <Button
-            key={x}
-            variant="ghost"
-            className={tab === x ? "active" : ""}
-            onClick={() => setTab(x)}
-          >
-            {x}
-            {x === "Reviews" ? ` (${p.reviews})` : ""}
-          </Button>
-        ))}
-      </div>
-
-      {tab === "Description" ? (
-        <div className="max-w-3xl text-sm text-muted-foreground leading-7">
-          <p>{p.description}</p>
-          <p className="mt-3">
-            Our promise is simple: great ingredients, reliable quality, and a little more care in
-            every delivery. Keep in a cool, dry place and enjoy while fresh.
-          </p>
-        </div>
-      ) : tab === "Product information" ? (
-        <div className="max-w-xl space-y-4 text-sm">
-          <div className="summary-row">
-            <span>Category</span>
-            <span>{p.category}</span>
-          </div>
-          <div className="summary-row">
-            <span>Pack size</span>
-            <span>{p.unit}</span>
-          </div>
-          <div className="summary-row">
-            <span>Origin</span>
-            <span>Selected local & regional farms</span>
-          </div>
-          <div className="summary-row">
-            <span>Storage</span>
-            <span>Keep cool and enjoy fresh</span>
-          </div>
-        </div>
-      ) : (
-        <div>
-          <div className="flex justify-between items-center">
-            <h3 className="text-lg">Customer reviews</h3>
-            <Button variant="outline" onClick={() => setReview(!review)}>
-              Write a review
-            </Button>
-          </div>
-          {review && (
-            <form
-              className="mt-5 max-w-lg space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setReview(false);
-                toast.success("Thank you! Your demo review has been submitted.");
-              }}
-            >
-              <select aria-label="Review rating">
-                <option>5 stars</option>
-                <option>4 stars</option>
-                <option>3 stars</option>
-                <option>2 stars</option>
-                <option>1 star</option>
-              </select>
-              <textarea
-                required
-                minLength={10}
-                placeholder="How was your fresh find?"
-                aria-label="Review"
-              />
-              <Button type="submit">Submit review</Button>
-            </form>
-          )}
-          {[
-            ["Sita K.", "Beautifully fresh and carefully packed. Will definitely order again."],
-            ["Aarav S.", "Great quality and arrived right on time. A new everyday favorite."],
-          ].map(([name, text]) => (
-            <div className="py-5 border-b border-border" key={name}>
-              <div className="flex items-center gap-3">
-                <strong className="text-sm">{name}</strong>
-                <span className="text-primary text-[10px]">Verified demo purchase</span>
-                <span className="text-warning text-xs">★★★★★</span>
-              </div>
-              <p className="text-sm text-muted-foreground mt-3">{text}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <ProductDetailsSection product={p} />
+      <ProductReviewsSection product={p} />
+      <ProductQuestionsSection product={p} />
 
       <section className="product-section mt-10">
         <SectionHeading title="You might also love" />

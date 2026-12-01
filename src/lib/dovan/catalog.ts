@@ -12,6 +12,12 @@ export type Product = {
   stock: number;
   status: string;
   description: string;
+  brand?: string;
+  origin?: string;
+  storage?: string;
+  shelfLife?: string;
+  returnPolicy?: string;
+  highlights?: string[];
 };
 export const categories = [
   "Fruits & Vegetables",

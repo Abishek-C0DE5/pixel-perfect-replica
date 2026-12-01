@@ -37,6 +37,11 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
           );
           return;
         }
+        const highlightsRaw = String(d.get("highlights") ?? "");
+        const highlights = highlightsRaw
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
         const p: Product = {
           id: product?.id ?? `product-${Date.now()}`,
           name: String(d.get("name")),
@@ -46,6 +51,12 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
           stock,
           unit: String(d.get("unit")),
           description: String(d.get("description")),
+          brand: String(d.get("brand") ?? "").trim() || undefined,
+          origin: String(d.get("origin") ?? "").trim() || undefined,
+          storage: String(d.get("storage") ?? "").trim() || undefined,
+          shelfLife: String(d.get("shelfLife") ?? "").trim() || undefined,
+          returnPolicy: String(d.get("returnPolicy") ?? "").trim() || undefined,
+          highlights: highlights.length > 0 ? highlights : undefined,
           image: imageKey,
           rating: product?.rating ?? 0,
           reviews: product?.reviews ?? 0,
@@ -109,6 +120,55 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
               <option key={key}>{key}</option>
             ))}
           </select>
+        </label>
+        <label className="form-field">
+          Brand
+          <input
+            name="brand"
+            defaultValue={product?.brand}
+            placeholder="e.g. Dovan Fresh"
+          />
+        </label>
+        <label className="form-field">
+          Origin
+          <input
+            name="origin"
+            defaultValue={product?.origin}
+            placeholder="e.g. Kavre, Nepal"
+          />
+        </label>
+        <label className="form-field">
+          Storage
+          <input
+            name="storage"
+            defaultValue={product?.storage}
+            placeholder="e.g. Keep refrigerated"
+          />
+        </label>
+        <label className="form-field">
+          Shelf life
+          <input
+            name="shelfLife"
+            defaultValue={product?.shelfLife}
+            placeholder="e.g. 5–7 days"
+          />
+        </label>
+        <label className="form-field md:col-span-2">
+          Return policy
+          <input
+            name="returnPolicy"
+            defaultValue={product?.returnPolicy}
+            placeholder="e.g. Instant replacement if not fresh"
+          />
+        </label>
+        <label className="form-field md:col-span-2">
+          Highlights (one per line)
+          <textarea
+            name="highlights"
+            rows={3}
+            defaultValue={product?.highlights?.join("\n") ?? ""}
+            placeholder="Handpicked ripe avocados&#10;Packed same day&#10;No artificial wax"
+          />
         </label>
         <label className="form-field md:col-span-2">
           Description

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Trash2, ShieldCheck, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Breadcrumb, Quantity, Empty } from "@/components/dovan/shared";
+import { Quantity, Empty } from "@/components/dovan/shared";
 import { productImages } from "@/components/dovan/images";
 import { useDemo } from "@/lib/dovan/store";
 import { money, cartTotal } from "@/lib/dovan/catalog";
@@ -77,8 +77,7 @@ export function CartView() {
   const items = products.filter((p) => (cart[p.id] ?? 0) > 0);
 
   return (
-    <main className="container-dovan">
-      <Breadcrumb items={["Shopping cart"]} />
+    <main className="container-dovan pt-6">
       <h1 className="page-title">Your fresh little basket</h1>
       <p className="page-subtitle">
         {items.length} {items.length === 1 ? "item" : "items"} selected, with a little goodness in

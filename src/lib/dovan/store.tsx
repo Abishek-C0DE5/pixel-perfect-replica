@@ -30,6 +30,16 @@ export type DemoProfile = {
   phone: string;
 };
 
+export type ProductQuestion = {
+  id: string;
+  productId: string;
+  author: string;
+  question: string;
+  askedAt: string;
+  answer?: string;
+  answeredBy?: string;
+};
+
 const initialProfile: DemoProfile = {
   name: "Abishek Stha",
   email: "abishek.stha@example.com",
@@ -52,6 +62,8 @@ type Store = {
   setPages: Dispatch<SetStateAction<CmsPage[]>>;
   profile: DemoProfile;
   setProfile: Dispatch<SetStateAction<DemoProfile>>;
+  productQuestions: ProductQuestion[];
+  setProductQuestions: Dispatch<SetStateAction<ProductQuestion[]>>;
   location: string;
   setLocation: (v: string) => void;
   role: string;
@@ -70,6 +82,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(initialHeroSlides);
   const [pages, setPages] = useState<CmsPage[]>(initialPages);
   const [profile, setProfile] = useState<DemoProfile>(initialProfile);
+  const [productQuestions, setProductQuestions] = useState<ProductQuestion[]>([]);
   const [location, setLocation] = useState("Kathmandu");
   const [role, setRole] = useState("Customer");
   const [points, setPoints] = useState(1250);
@@ -87,6 +100,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(v.heroSlides) && v.heroSlides.length > 0) setHeroSlides(v.heroSlides);
         if (Array.isArray(v.pages)) setPages(v.pages);
         if (v.profile && typeof v.profile.name === "string") setProfile(v.profile);
+        if (Array.isArray(v.productQuestions)) setProductQuestions(v.productQuestions);
         if (v.location) setLocation(v.location);
         if (typeof v.points === "number") setPoints(v.points);
       }
@@ -101,13 +115,24 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage?.setItem?.(
           "dovan-demo-v1",
-          JSON.stringify({ cart, favorites, orders, products, heroSlides, pages, profile, location, points }),
+          JSON.stringify({
+            cart,
+            favorites,
+            orders,
+            products,
+            heroSlides,
+            pages,
+            profile,
+            productQuestions,
+            location,
+            points,
+          }),
         );
       } catch {
         /* Storage may be unavailable in restricted browsing contexts. */
       }
     }
-  }, [ready, cart, favorites, orders, products, heroSlides, pages, profile, location, points]);
+  }, [ready, cart, favorites, orders, products, heroSlides, pages, profile, productQuestions, location, points]);
 
   const add = (id: string, amount = 1) => {
     const product = products.find((p) => p.id === id);
@@ -137,6 +162,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setPages,
         profile,
         setProfile,
+        productQuestions,
+        setProductQuestions,
         location,
         setLocation,
         role,

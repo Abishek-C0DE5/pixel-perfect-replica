@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Breadcrumb, ProductGrid, Empty, Modal, Status } from "@/components/dovan/shared";
+import { ProductGrid, Empty, Modal, Status } from "@/components/dovan/shared";
 import { productImages } from "@/components/dovan/images";
 import { useDemo } from "@/lib/dovan/store";
 import { money, type DemoOrder } from "@/lib/dovan/catalog";
@@ -97,10 +97,7 @@ export function AccountView({ section }: { section: string }) {
   const [preference, setPreference] = useState({ email: true, sms: false, offers: true });
 
   return (
-    <main className="container-dovan">
-      <Breadcrumb
-        items={["My account", accountPages.find((p) => p[0] === section)?.[1] ?? "Profile"]}
-      />
+    <main className="container-dovan pt-6">
       <div className="account-layout">
         <aside>
           <div className="flex gap-3 items-center pb-5 mb-4 border-b border-border">

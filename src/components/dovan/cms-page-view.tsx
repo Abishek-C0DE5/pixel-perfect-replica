@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Breadcrumb, Empty } from "@/components/dovan/shared";
+import { Empty } from "@/components/dovan/shared";
 import { useDemo } from "@/lib/dovan/store";
 
 export function CmsPageView({ slug }: { slug: string }) {
@@ -13,7 +13,6 @@ export function CmsPageView({ slug }: { slug: string }) {
   if (!page) {
     return (
       <main className="container-dovan py-8">
-        <Breadcrumb items={["Pages", "Not found"]} />
         <Empty
           title="Page not found"
           text="This page may be a draft or does not exist yet."
@@ -30,7 +29,6 @@ export function CmsPageView({ slug }: { slug: string }) {
 
   return (
     <main className="container-dovan py-6">
-      <Breadcrumb items={[page.title]} />
       <article className="mt-4 rounded-xl border border-border bg-card p-8 md:p-12">
         {page.eyebrow && (
           <span className="inline-block text-[11px] font-semibold tracking-wider text-primary uppercase mb-3">

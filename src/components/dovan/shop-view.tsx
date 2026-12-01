@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Breadcrumb,
   ProductGrid,
   Empty,
   shopHref,
@@ -68,8 +67,7 @@ export function ShopView() {
   };
 
   return (
-    <main className="container-dovan">
-      <Breadcrumb items={["Shop", params.category ?? "All products"]} />
+    <main className="container-dovan pt-6">
       <h1 className="page-title">
         {params.q
           ? `Results for “${params.q}”`

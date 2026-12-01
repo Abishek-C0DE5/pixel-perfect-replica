@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Breadcrumb, Empty } from "@/components/dovan/shared";
+import { Empty } from "@/components/dovan/shared";
 import { OrderSummary } from "./cart-view";
 import { useDemo } from "@/lib/dovan/store";
 import { cartTotal, money } from "@/lib/dovan/catalog";
@@ -119,8 +119,7 @@ export function CheckoutView() {
   }
 
   return (
-    <main className="container-dovan">
-      <Breadcrumb items={["Shopping cart", "Checkout"]} />
+    <main className="container-dovan pt-6">
       <h1 className="page-title">A fresh delivery, on your terms.</h1>
       <p className="page-subtitle">Just a few details, and we’ll take care of the rest.</p>
       <div className="step-line">

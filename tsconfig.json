@@ -34,7 +34,6 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     ".next/types/**/*.ts",
-    "vitest.config.mts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]

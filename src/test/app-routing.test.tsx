@@ -1,17 +1,18 @@
+import "@testing-library/jest-dom/jest-globals";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, jest } from "@jest/globals";
 import { DemoProvider } from "@/lib/dovan/store";
 import { HomeView } from "@/components/dovan/home-view";
 import { ProductDetailView } from "@/components/dovan/product-detail-view";
 import { shopHref } from "@/components/dovan/shared";
 
-vi.mock("next/navigation", () => ({
+jest.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: vi.fn(),
-    replace: vi.fn(),
-    refresh: vi.fn(),
-    back: vi.fn(),
-    prefetch: vi.fn(),
+    push: jest.fn(),
+    replace: jest.fn(),
+    refresh: jest.fn(),
+    back: jest.fn(),
+    prefetch: jest.fn(),
   }),
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),

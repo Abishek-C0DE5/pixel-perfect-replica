@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom/vitest";
+import "@testing-library/jest-dom";
 
 if (typeof window !== "undefined" && typeof window.localStorage?.setItem !== "function") {
   const store = new Map<string, string>();

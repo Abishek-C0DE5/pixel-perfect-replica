@@ -1,17 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Leaf, Fish, Coffee, Cookie, SprayCan } from "lucide-react";
 import { HeroCarousel } from "@/components/dovan/hero-carousel";
 import { ProductGrid, SectionHeading, shopHref } from "@/components/dovan/shared";
 import { useDemo } from "@/lib/dovan/store";
 import { categories } from "@/lib/dovan/catalog";
 import { productImages } from "@/components/dovan/images";
 
+const categoryPictures: Record<string, string> = {
+  "Fruits & Vegetables": "broccoli",
+  "Dairy & Eggs": "eggs",
+  "Meat & Seafood": "tomato",
+  Bakery: "bread",
+  "Pantry Essentials": "orange",
+  Beverages: "beverages",
+  "Snacks & Sweets": "strawberry",
+  Household: "avocado",
+};
+
 export function HomeView() {
   const { products, heroSlides } = useDemo();
-  const icons = [Leaf, Leaf, Fish, Leaf, Leaf, Coffee, Cookie, SprayCan];
-  const pictures = ["broccoli", "eggs", null, "bread", "orange", null, null, null];
   const publishedSlides = heroSlides.filter((s) => s.status === "Published");
   const activeSlides = publishedSlides.length > 0 ? publishedSlides : heroSlides.slice(0, 1);
 
@@ -22,17 +30,18 @@ export function HomeView() {
         <section className="category-section">
           <SectionHeading title="Shop by category" />
           <div className="categories-grid categories-scroll">
-            {categories.map((cat, i) => {
-              const Icon = icons[i] ?? Leaf;
-              const pic = pictures[i];
+            {categories.map((cat) => {
+              const pic = categoryPictures[cat] ?? "broccoli";
               return (
                 <Link className="category-tile" key={cat} href={shopHref({ category: cat })}>
                   <div className="category-image">
-                    {pic ? (
-                      <img src={productImages[pic]} alt="" loading="lazy" width={90} height={90} />
-                    ) : (
-                      <Icon />
-                    )}
+                    <img
+                      src={productImages[pic]}
+                      alt={cat}
+                      loading="lazy"
+                      width={90}
+                      height={90}
+                    />
                   </div>
                   {cat}
                 </Link>

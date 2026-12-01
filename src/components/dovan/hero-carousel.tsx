@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Leaf } from "lucide-react";
+import { ArrowRight, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resolveBannerImage } from "@/components/dovan/images";
 import type { HeroSlide } from "@/lib/dovan/cms";
@@ -54,19 +54,6 @@ export function HeroCarousel({
                 <ArrowRight size={15} />
               </Link>
             </Button>
-          )}
-          {slide.badgeText && (
-            <div className="mt-5 flex items-center gap-2 text-[10px] text-primary">
-              <span className="flex -space-x-1">
-                <span className="h-5 w-5 bg-background rounded-full grid place-items-center">
-                  <Leaf size={11} />
-                </span>
-                <span className="h-5 w-5 bg-secondary rounded-full grid place-items-center">
-                  <BadgeCheck size={12} />
-                </span>
-              </span>
-              {slide.badgeText}
-            </div>
           )}
         </div>
       </div>

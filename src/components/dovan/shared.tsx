@@ -266,6 +266,12 @@ export function Header() {
                 }}
               >
                 <UserRound size={21} />
+                <span className="label text-left">
+                  <span className="block text-[10px] font-normal text-muted-foreground">
+                    Hello, {profile.name.split(" ")[0] || "there"}
+                  </span>
+                  <span className="text-xs font-medium">My account</span>
+                </span>
               </button>
               {accountOpen && (
                 <div className="absolute right-0 top-10 z-50 w-44 border border-border bg-background p-2 rounded-md shadow-sm">

@@ -55,8 +55,7 @@ export function HeroBannerManager() {
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<Omit<HeroSlide, "id">>(emptySlide);
 
-  const safeIndex =
-    heroSlides.length === 0 ? 0 : Math.min(previewIndex, heroSlides.length - 1);
+  const safeIndex = heroSlides.length === 0 ? 0 : Math.min(previewIndex, heroSlides.length - 1);
   const activeSlide = heroSlides[safeIndex];
 
   const openCreate = () => {
@@ -202,7 +201,10 @@ export function HeroBannerManager() {
       <div className="panel">
         <div className="flex items-center justify-between gap-3 mb-4">
           <h3 className="text-sm font-bold">All hero slides ({heroSlides.length})</h3>
-          <Link href="/" className="text-xs font-semibold text-primary inline-flex items-center gap-1">
+          <Link
+            href="/"
+            className="text-xs font-semibold text-primary inline-flex items-center gap-1"
+          >
             Preview storefront <ExternalLink size={12} />
           </Link>
         </div>
@@ -305,10 +307,7 @@ export function HeroBannerManager() {
       </div>
 
       {(creating || editing) && (
-        <Modal
-          title={editing ? "Edit hero slide" : "Add new hero slide"}
-          close={closeModal}
-        >
+        <Modal title={editing ? "Edit hero slide" : "Add new hero slide"} close={closeModal}>
           <form onSubmit={saveSlide} className="space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <label className="block space-y-1">
@@ -455,8 +454,7 @@ export function PagesManager() {
   const visible = pages.filter((p) => {
     const matchStatus = filter === "All" || p.status === filter;
     const q = query.trim().toLowerCase();
-    const matchQuery =
-      !q || p.title.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q);
+    const matchQuery = !q || p.title.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q);
     return matchStatus && matchQuery;
   });
 
@@ -503,9 +501,7 @@ export function PagesManager() {
     if (editing) {
       setPages((prev) =>
         prev.map((p) =>
-          p.id === editing.id
-            ? { ...form, slug: cleanSlug, id: editing.id, updatedAt: today }
-            : p,
+          p.id === editing.id ? { ...form, slug: cleanSlug, id: editing.id, updatedAt: today } : p,
         ),
       );
       toast.success(`Page "${form.title}" updated`);
@@ -541,9 +537,7 @@ export function PagesManager() {
         <div className="flex items-center gap-2 text-xs">
           {(["All", "Published", "Draft"] as const).map((tab) => {
             const count =
-              tab === "All"
-                ? pages.length
-                : pages.filter((p) => p.status === tab).length;
+              tab === "All" ? pages.length : pages.filter((p) => p.status === tab).length;
             return (
               <Button
                 key={tab}
@@ -650,10 +644,7 @@ export function PagesManager() {
       </div>
 
       {(creating || editing) && (
-        <Modal
-          title={editing ? `Edit page: ${editing.title}` : "Add new page"}
-          close={closeModal}
-        >
+        <Modal title={editing ? `Edit page: ${editing.title}` : "Add new page"} close={closeModal}>
           <form onSubmit={savePage} className="space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <label className="block space-y-1">

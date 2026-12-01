@@ -40,8 +40,17 @@ export const accountPages = [
 ] as const;
 
 export function AccountView({ section }: { section: string }) {
-  const { products, favorites, orders, points, setPoints, profile, setProfile, location, setLocation } =
-    useDemo();
+  const {
+    products,
+    favorites,
+    orders,
+    points,
+    setPoints,
+    profile,
+    setProfile,
+    location,
+    setLocation,
+  } = useDemo();
   const [draftProfile, setDraftProfile] = useState(profile);
   const initials =
     profile.name
@@ -214,10 +223,16 @@ export function AccountView({ section }: { section: string }) {
                 </div>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
                   <div className="flex items-center gap-4 text-xs">
-                    <Link href="/account/addresses" className="text-primary font-medium hover:underline">
+                    <Link
+                      href="/account/addresses"
+                      className="text-primary font-medium hover:underline"
+                    >
                       Manage addresses →
                     </Link>
-                    <Link href="/account/orders" className="text-primary font-medium hover:underline">
+                    <Link
+                      href="/account/orders"
+                      className="text-primary font-medium hover:underline"
+                    >
                       View orders →
                     </Link>
                   </div>

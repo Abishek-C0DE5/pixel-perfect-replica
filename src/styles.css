@@ -166,11 +166,33 @@
   align-items: center;
   min-height: 33px;
 }
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: color-mix(in oklch, var(--background) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.site-header-spacer {
+  height: 72px;
+}
 .header-main {
   display: flex;
   align-items: center;
-  gap: 32px;
-  min-height: 96px;
+  gap: 26px;
+  min-height: 72px;
+  padding: 14px 0;
+}
+.header-main .brand {
+  font-size: 32px;
+}
+.header-main .brand-dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 18px;
 }
 .header-location {
   display: flex;
@@ -187,7 +209,7 @@
   background: var(--muted);
   border: 1px solid var(--border);
   border-radius: 8px;
-  height: 38px;
+  height: 36px;
   min-width: 140px;
   transition:
     width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
@@ -230,13 +252,16 @@
 }
 .header-actions {
   display: flex;
-  gap: 19px;
+  gap: 14px;
+  margin-left: 4px;
   align-items: center;
 }
 .header-action {
   display: flex;
   align-items: center;
   gap: 9px;
+  margin-inline: 3px;
+  padding: 2px;
   position: relative;
   background: transparent;
   border: none;
@@ -311,7 +336,7 @@
   position: relative;
   margin-top: 0;
   width: 100%;
-  height: clamp(440px, 36vw, 600px);
+  height: clamp(440px, 34vw, 520px);
   overflow: hidden;
   border-radius: 0;
   background: var(--sage);
@@ -1297,7 +1322,7 @@
 }
 @media (min-width: 1500px) {
   .hero {
-    height: 390px;
+    height: clamp(480px, 34vw, 540px);
   }
   .hero-copy {
     padding-top: 49px;
@@ -1323,7 +1348,7 @@
     display: none;
   }
   .header-actions {
-    gap: 15px;
+    gap: 12px;
   }
   .nav-inner {
     gap: 24px;
@@ -1378,17 +1403,22 @@
   .topstrip-inner > div:nth-child(2) {
     flex: 1;
   }
+  .site-header-spacer {
+    height: 94px;
+  }
   .header-main {
-    min-height: 110px;
+    min-height: 94px;
     flex-wrap: wrap;
-    gap: 14px;
-    padding: 17px 0 12px;
+    gap: 11px;
+    padding: 13px 0 11px;
   }
+  .header-main .brand,
   .brand {
-    font-size: 30px;
+    font-size: 28px;
   }
+  .header-main .brand-dot,
   .brand-dot {
-    margin-top: 16px;
+    margin-top: 15px;
     width: 6px;
     height: 6px;
   }
@@ -1403,7 +1433,10 @@
   }
   .header-actions {
     margin-left: auto;
-    gap: 13px;
+    gap: 11px;
+  }
+  .header-action {
+    margin-inline: 2px;
   }
   .header-action.account {
     display: none;
@@ -1422,10 +1455,11 @@
     display: none;
   }
   .hero {
-    height: 370px;
-    margin-top: 17px;
+    height: 395px;
+    margin-top: 0;
   }
-  .hero > img {
+  .hero > img,
+  .hero-slide > img {
     object-position: 65% center;
     opacity: 0.48;
   }

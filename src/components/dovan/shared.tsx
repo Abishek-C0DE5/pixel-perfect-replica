@@ -134,7 +134,7 @@ export function Modal({
 }
 
 export function Header() {
-  const { cart, products, favorites, profile, add } = useDemo();
+  const { cart, products, profile, add } = useDemo();
   const [search, setSearch] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -159,7 +159,7 @@ export function Header() {
 
   return (
     <>
-      <header className="bg-background border-b border-border">
+      <header className="site-header">
         <div className="container-dovan header-main">
           <Brand />
           <form
@@ -240,12 +240,6 @@ export function Header() {
                 </div>
               )}
             </div>
-            <Link className="header-action" href="/account/favorites" aria-label="Favorites">
-              <span className="relative inline-flex shrink-0">
-                <Heart size={21} />
-                {favorites.length > 0 && <b className="counter">{favorites.length}</b>}
-              </span>
-            </Link>
             <button
               type="button"
               className="header-action cursor-pointer"
@@ -302,6 +296,7 @@ export function Header() {
           </div>
         </div>
       </header>
+      <div className="site-header-spacer" aria-hidden="true" />
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
         <SheetContent side="right" className="flex flex-col w-full sm:max-w-md p-0 gap-0">
           <SheetHeader className="px-6 py-5 border-b border-border text-left">
@@ -492,20 +487,11 @@ export function MobileNav() {
         <Grid2X2 />
         Shop
       </Link>
-      <Link href="/account/favorites" className={pathname === "/account/favorites" ? "active" : ""}>
-        <Heart />
-        Favorites
-      </Link>
       <Link href="/cart" className={pathname === "/cart" ? "active" : ""}>
         <ShoppingBag />
         Cart
       </Link>
-      <Link
-        href="/account/profile"
-        className={
-          pathname.startsWith("/account") && pathname !== "/account/favorites" ? "active" : ""
-        }
-      >
+      <Link href="/account/profile" className={pathname.startsWith("/account") ? "active" : ""}>
         <UserRound />
         Account
       </Link>

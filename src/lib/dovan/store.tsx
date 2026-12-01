@@ -17,12 +17,7 @@ import {
   type Product,
   type DemoOrder,
 } from "./catalog";
-import {
-  initialHeroSlides,
-  initialPages,
-  type HeroSlide,
-  type CmsPage,
-} from "./cms";
+import { initialHeroSlides, initialPages, type HeroSlide, type CmsPage } from "./cms";
 
 export type DemoProfile = {
   name: string;
@@ -132,7 +127,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         /* Storage may be unavailable in restricted browsing contexts. */
       }
     }
-  }, [ready, cart, favorites, orders, products, heroSlides, pages, profile, productQuestions, location, points]);
+  }, [
+    ready,
+    cart,
+    favorites,
+    orders,
+    products,
+    heroSlides,
+    pages,
+    profile,
+    productQuestions,
+    location,
+    points,
+  ]);
 
   const add = (id: string, amount = 1) => {
     const product = products.find((p) => p.id === id);

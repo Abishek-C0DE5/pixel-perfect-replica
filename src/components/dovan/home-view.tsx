@@ -7,71 +7,27 @@ import {
   Truck,
   ShieldCheck,
   Headphones,
-  BadgeCheck,
   Fish,
   Coffee,
   Cookie,
   SprayCan,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { HeroCarousel } from "@/components/dovan/hero-carousel";
 import { ProductGrid, SectionHeading, shopHref } from "@/components/dovan/shared";
 import { useDemo } from "@/lib/dovan/store";
 import { categories } from "@/lib/dovan/catalog";
-import { assetSrc, productImages } from "@/components/dovan/images";
-import hero from "@/assets/fresh-market.jpg";
+import { productImages } from "@/components/dovan/images";
 
 export function HomeView() {
-  const { products } = useDemo();
+  const { products, heroSlides } = useDemo();
   const icons = [Leaf, Leaf, Fish, Leaf, Leaf, Coffee, Cookie, SprayCan];
   const pictures = ["broccoli", "eggs", null, "bread", "orange", null, null, null];
+  const publishedSlides = heroSlides.filter((s) => s.status === "Published");
+  const activeSlides = publishedSlides.length > 0 ? publishedSlides : heroSlides.slice(0, 1);
 
   return (
     <main className="container-dovan">
-      <section className="hero">
-        <img
-          src={assetSrc(hero)}
-          alt="A tote of fresh vegetables, bread, and farm-picked produce"
-          width={1536}
-          height={768}
-          fetchPriority="high"
-        />
-        <div className="hero-copy">
-          <div className="hero-eyebrow">
-            <Leaf size={13} /> FRESH PICKS. EVERY DAY.
-          </div>
-          <h1>
-            Fresh finds.
-            <br />
-            Everyday <span>goodness.</span>
-          </h1>
-          <p>
-            From farm-fresh produce to your favorite essentials. A little better, delivered to your
-            door.
-          </p>
-          <Button asChild className="h-10 px-6 text-xs">
-            <Link href="/shop">
-              Shop fresh now
-              <ArrowRight size={15} />
-            </Link>
-          </Button>
-          <div className="mt-5 flex items-center gap-2 text-[10px] text-primary">
-            <span className="flex -space-x-1">
-              <span className="h-5 w-5 bg-background rounded-full grid place-items-center">
-                <Leaf size={11} />
-              </span>
-              <span className="h-5 w-5 bg-secondary rounded-full grid place-items-center">
-                <BadgeCheck size={12} />
-              </span>
-            </span>
-            Freshness you can count on.
-          </div>
-        </div>
-        <div className="hero-footer">
-          <span className="hero-dot active" />
-          <span className="hero-dot" />
-          <span className="hero-dot" />
-        </div>
-      </section>
+      <HeroCarousel slides={activeSlides} />
 
       <section className="benefits">
         {[

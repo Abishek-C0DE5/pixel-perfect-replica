@@ -25,6 +25,7 @@ import { DashboardShell } from "./dashboard-shell";
 import { RevenueChart, OrdersChart, CategoriesChart } from "./analytics";
 import { ProductManagement, ProductForm } from "./product-management";
 import { RecordManagement } from "./record-management";
+import { HeroBannerManager, PagesManager } from "./cms-management";
 import { Status } from "./shared";
 import { useDemo } from "@/lib/dovan/store";
 import { money } from "@/lib/dovan/catalog";
@@ -91,6 +92,10 @@ export function AdminDashboardView({ section }: { section: string }) {
         </>
       ) : section === "products" ? (
         <ProductManagement role="admin" section="products" />
+      ) : section === "home-banners" ? (
+        <HeroBannerManager />
+      ) : section === "pages" ? (
+        <PagesManager />
       ) : (
         <RecordManagement section={section} />
       )}

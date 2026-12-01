@@ -20,11 +20,19 @@ import {
   ShoppingBag,
   ShoppingCart,
   Star,
+  Trash2,
   Truck,
   UserRound,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useDemo } from "@/lib/dovan/store";
 import { cartTotal, money, type Product } from "@/lib/dovan/catalog";
 import { productImages } from "./images";
@@ -125,28 +133,20 @@ export function Modal({
 }
 
 export function Header() {
-  const { cart, products, favorites, location, setLocation } = useDemo();
+  const { cart, products, favorites, location, setLocation, add } = useDemo();
   const [search, setSearch] = useState("");
   const [locationOpen, setLocationOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
+  const cartItems = products.filter((p) => (cart[p.id] ?? 0) > 0);
+  const subtotal = cartTotal(cart, products);
+  const delivery = subtotal >= 2000 || subtotal === 0 ? 0 : 100;
 
   return (
     <>
-      <div className="topstrip">
-        <div className="container-dovan topstrip-inner">
-          <div className="flex items-center gap-2">
-            <Truck size={13} /> Fresh finds. Delivered with care.
-          </div>
-          <div>
-            Free delivery on orders over Rs. 2,000 <span className="ml-2 opacity-65">|</span>{" "}
-            <span className="ml-2">Shop fresh, live well.</span>
-          </div>
-          <RoleSwitcher />
-        </div>
-      </div>
       <header className="bg-background">
         <div className="container-dovan header-main">
           <Brand />
@@ -226,17 +226,26 @@ export function Header() {
               )}
             </div>
             <Link className="header-action" href="/account/favorites" aria-label="Favorites">
-              <Heart size={21} />
-              {favorites.length > 0 && <b className="counter">{favorites.length}</b>}
-            </Link>
-            <Link className="header-action" href="/cart" aria-label="Shopping cart">
-              <ShoppingCart size={22} />
-              {totalItems > 0 && <b className="counter">{totalItems}</b>}
-              <span className="label">
-                <span className="block text-[10px] text-muted-foreground">My cart</span>
-                <strong className="text-xs">{money(cartTotal(cart, products))}</strong>
+              <span className="relative inline-flex shrink-0">
+                <Heart size={21} />
+                {favorites.length > 0 && <b className="counter">{favorites.length}</b>}
               </span>
             </Link>
+            <button
+              type="button"
+              className="header-action text-left cursor-pointer"
+              aria-label="Shopping cart"
+              onClick={() => setCartOpen(true)}
+            >
+              <span className="relative inline-flex shrink-0">
+                <ShoppingCart size={22} />
+                {totalItems > 0 && <b className="counter">{totalItems}</b>}
+              </span>
+              <span className="label">
+                <span className="block text-[10px] text-muted-foreground">My cart</span>
+                <strong className="text-xs">{money(subtotal)}</strong>
+              </span>
+            </button>
           </div>
         </div>
         <div className="nav-row">
@@ -286,6 +295,113 @@ export function Header() {
           ))}
         </Modal>
       )}
+      <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+        <SheetContent side="right" className="flex flex-col w-full sm:max-w-md p-0 gap-0">
+          <SheetHeader className="px-6 py-5 border-b border-border text-left">
+            <SheetTitle className="text-base font-bold">
+              Your basket ({totalItems})
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              {subtotal >= 2000
+                ? "You qualify for free delivery."
+                : subtotal > 0
+                  ? `Add ${money(2000 - subtotal)} more for free delivery.`
+                  : "Free delivery on orders over Rs. 2,000."}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto px-6 py-4">
+            {!cartItems.length ? (
+              <div className="py-12">
+                <Empty
+                  title="Your basket is waiting"
+                  text="Fill it with fresh favorites and everyday goodness."
+                  icon={ShoppingBag}
+                />
+              </div>
+            ) : (
+              <div className="divide-y divide-border">
+                {cartItems.map((p) => (
+                  <div key={p.id} className="flex gap-3 py-4 items-center">
+                    <Link
+                      href={`/product/${p.id}`}
+                      onClick={() => setCartOpen(false)}
+                      className="shrink-0"
+                    >
+                      <img
+                        src={productImages[p.image]}
+                        alt={p.name}
+                        className="w-16 h-16 object-contain rounded-md bg-muted p-1"
+                        width={64}
+                        height={64}
+                      />
+                    </Link>
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        href={`/product/${p.id}`}
+                        onClick={() => setCartOpen(false)}
+                        className="text-xs font-semibold block truncate hover:text-primary"
+                      >
+                        {p.name}
+                      </Link>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        {p.unit} · {money(p.price)}
+                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <Quantity value={cart[p.id] ?? 0} onChange={(n) => add(p.id, n)} />
+                        <strong className="text-xs">
+                          {money(p.price * (cart[p.id] ?? 0))}
+                        </strong>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-muted-foreground shrink-0"
+                      aria-label={`Remove ${p.name}`}
+                      onClick={() => add(p.id, -(cart[p.id] ?? 0))}
+                    >
+                      <Trash2 size={15} />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {cartItems.length > 0 && (
+            <div className="border-t border-border px-6 py-5 bg-muted/40 space-y-3">
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span>{money(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Delivery</span>
+                <span className={delivery === 0 ? "text-primary font-medium" : ""}>
+                  {delivery === 0 ? "Free" : money(delivery)}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm font-bold border-t border-border pt-3">
+                <span>Total</span>
+                <span>{money(subtotal + delivery)}</span>
+              </div>
+              <Button asChild className="w-full h-11">
+                <Link href="/checkout" onClick={() => setCartOpen(false)}>
+                  Proceed to checkout
+                  <ArrowRight size={15} />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="w-full h-10 text-xs"
+              >
+                <Link href="/cart" onClick={() => setCartOpen(false)}>
+                  View full basket
+                </Link>
+              </Button>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

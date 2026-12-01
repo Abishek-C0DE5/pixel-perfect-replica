@@ -18,6 +18,7 @@ export const adminSections = [
   "delivery-assignments",
   "promotions",
   "home-banners",
+  "pages",
   "rewards",
   "referral-transactions",
   "support-tickets",

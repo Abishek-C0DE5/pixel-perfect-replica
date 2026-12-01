@@ -7,6 +7,7 @@ import eggs from "@/assets/eggs.jpg";
 import tomato from "@/assets/tomato.jpg";
 import broccoli from "@/assets/broccoli.jpg";
 import orange from "@/assets/orange.jpg";
+import freshMarket from "@/assets/fresh-market.jpg";
 
 type ImportedImage = string | { src: string };
 
@@ -25,3 +26,12 @@ export const productImages: Record<string, string> = {
   broccoli: assetSrc(broccoli),
   orange: assetSrc(orange),
 };
+
+export const heroBannerImages: Record<string, string> = {
+  "fresh-market": assetSrc(freshMarket),
+  ...productImages,
+};
+
+export function resolveBannerImage(image: string): string {
+  return heroBannerImages[image] ?? (image || assetSrc(freshMarket));
+}

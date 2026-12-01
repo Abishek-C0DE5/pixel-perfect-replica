@@ -431,11 +431,21 @@
   padding: 31px 0 29px;
 }
 .categories-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  display: flex;
   gap: 16px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 4px;
+}
+.categories-grid::-webkit-scrollbar {
+  display: none;
 }
 .category-tile {
+  flex: 0 0 clamp(140px, 13.5vw, 195px);
+  scroll-snap-align: start;
   text-align: center;
   font-size: 11px;
   font-weight: 500;

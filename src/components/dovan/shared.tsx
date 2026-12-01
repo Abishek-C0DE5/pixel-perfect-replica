@@ -133,13 +133,11 @@ export function Modal({
 }
 
 export function Header() {
-  const { cart, products, favorites, location, setLocation, add } = useDemo();
+  const { cart, products, favorites, add } = useDemo();
   const [search, setSearch] = useState("");
-  const [locationOpen, setLocationOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const router = useRouter();
-  const pathname = usePathname() ?? "/";
   const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
   const cartItems = products.filter((p) => (cart[p.id] ?? 0) > 0);
   const subtotal = cartTotal(cart, products);
@@ -147,25 +145,9 @@ export function Header() {
 
   return (
     <>
-      <header className="bg-background">
+      <header className="bg-background border-b border-border">
         <div className="container-dovan header-main">
           <Brand />
-          <Button
-            variant="ghost"
-            className="header-location px-0"
-            onClick={() => setLocationOpen(true)}
-          >
-            <MapPin size={20} />
-            <div className="text-left">
-              <span className="block text-[10px] text-muted-foreground font-normal">
-                Delivering to
-              </span>
-              <span className="flex gap-2 items-center text-xs">
-                {location}
-                <ChevronDown size={12} />
-              </span>
-            </div>
-          </Button>
           <form
             className="searchbox"
             onSubmit={(e) => {
@@ -248,53 +230,7 @@ export function Header() {
             </button>
           </div>
         </div>
-        <div className="nav-row">
-          <nav className="container-dovan nav-inner">
-            <Link href="/shop" className="nav-category">
-              <Menu size={16} /> All categories <ChevronDown size={12} />
-            </Link>
-            <Link href="/" className={pathname === "/" ? "active" : ""}>
-              Home
-            </Link>
-            <Link href="/shop">Shop all</Link>
-            <Link href={shopHref({ deals: true })} className="flex items-center gap-1.5">
-              <span className="text-warning">ϟ</span> Special deals
-            </Link>
-            <Link href={shopHref({ sort: "new" })}>New arrivals</Link>
-            <Link href={shopHref({ category: "Fruits & Vegetables" })} className="nav-extra">
-              Fresh & organic
-            </Link>
-            <Link href="/account/rewards" className="nav-extra">
-              Rewards
-            </Link>
-            <span className="ml-auto hidden lg:flex gap-2 items-center text-muted-foreground text-[11px]">
-              <ShieldCheck size={14} /> Quality you can trust
-            </span>
-          </nav>
-        </div>
       </header>
-      {locationOpen && (
-        <Modal title="Your delivery location" close={() => setLocationOpen(false)}>
-          <p className="text-muted-foreground text-sm mb-5">
-            Choose where you would like your fresh finds delivered.
-          </p>
-          {["Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara"].map((city) => (
-            <Button
-              key={city}
-              variant="outline"
-              className="w-full mb-3 justify-between"
-              onClick={() => {
-                setLocation(city);
-                setLocationOpen(false);
-                toast.success(`Delivery location updated to ${city}`);
-              }}
-            >
-              {city}
-              {location === city ? <Check /> : <MapPin />}
-            </Button>
-          ))}
-        </Modal>
-      )}
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
         <SheetContent side="right" className="flex flex-col w-full sm:max-w-md p-0 gap-0">
           <SheetHeader className="px-6 py-5 border-b border-border text-left">
@@ -576,13 +512,15 @@ export function SectionHeading({
   title,
   subtitle,
   search = {},
+  className = "",
 }: {
   title: string;
   subtitle?: string;
   search?: ShopSearch;
+  className?: string;
 }) {
   return (
-    <div className="section-heading">
+    <div className={`section-heading flex-1 ${className}`.trim()}>
       <div>
         <h2>{title}</h2>
         {subtitle && <p>{subtitle}</p>}

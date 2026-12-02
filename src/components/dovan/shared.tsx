@@ -511,7 +511,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           aria-label={`${liked ? "Remove" : "Add"} ${p.name} ${liked ? "from" : "to"} favorites`}
           onClick={() => favorite(p.id)}
         >
-          <Heart size={14} fill={liked ? "currentColor" : "none"} />
+          <Heart size={19} />
         </button>
         <Link href={`/product/${p.id}`} className="product-image">
           <img src={productImages[p.image]} alt={p.name} loading="lazy" width={220} height={220} />

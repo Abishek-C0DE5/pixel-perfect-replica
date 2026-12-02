@@ -591,8 +591,8 @@
   background: var(--card);
   box-shadow:
     inset 0 0 0 0 transparent,
-    5px 7px 16px -1px oklch(0.18 0.02 160 / 0.17),
-    2px 3px 6px 0 oklch(0.18 0.02 160 / 0.09);
+    3px 4px 10px -2px oklch(0.18 0.02 160 / 0.1),
+    1px 2px 4px 0 oklch(0.18 0.02 160 / 0.05);
   transition:
     border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -601,8 +601,8 @@
   border-color: var(--primary);
   box-shadow:
     inset 0 0 0 0.5px var(--primary),
-    5px 7px 16px -1px oklch(0.18 0.02 160 / 0.17),
-    2px 3px 6px 0 oklch(0.18 0.02 160 / 0.09);
+    3px 4px 10px -2px oklch(0.18 0.02 160 / 0.1),
+    1px 2px 4px 0 oklch(0.18 0.02 160 / 0.05);
 }
 .product-media {
   position: relative;
@@ -645,27 +645,36 @@
   right: 2px;
   top: 2px;
   z-index: 2;
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  background: var(--background);
-  border: 1px solid oklch(0.92 0 0);
-  color: oklch(0.52 0 0);
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  color: oklch(0.5 0 0);
+  transition: color 0.2s ease;
+}
+.product-card .favorite svg {
+  fill: transparent;
   transition:
-    transform 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease;
+    fill 0.2s ease,
+    color 0.2s ease;
 }
-.product-card .favorite:hover {
-  background: var(--background);
-  color: var(--foreground);
-  transform: scale(1.06);
-}
+.product-card .favorite:hover,
 .product-card .favorite.is-favorite {
+  background: transparent;
   color: var(--destructive);
-  border-color: color-mix(in oklch, var(--destructive) 22%, var(--border));
+}
+.product-card .favorite:hover svg,
+.product-card .favorite.is-favorite svg {
+  fill: var(--destructive);
+}
+.product-card .favorite:focus,
+.product-card .favorite:focus-visible {
+  outline: none;
+  border: none;
 }
 .product-body {
   display: flex;
@@ -692,7 +701,7 @@
 }
 .product-card h3 {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--foreground);
   line-height: 1.35;

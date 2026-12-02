@@ -411,31 +411,6 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container-dovan">
-        <div className="newsletter">
-          <div>
-            <h3>A little freshness in your inbox.</h3>
-            <p>Be the first to know about fresh arrivals, special offers, and more.</p>
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.success("You’re on the list! Thank you for subscribing.");
-              setEmail("");
-            }}
-          >
-            <input
-              aria-label="Newsletter email"
-              placeholder="Your email address"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <Button type="submit" className="h-11">
-              Subscribe <ArrowRight />
-            </Button>
-          </form>
-        </div>
         <div className="footer-grid">
           <div>
             <Brand />
@@ -471,10 +446,27 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 Dovan. All rights reserved.</span>
-          <span>Demo storefront · All products, prices, and records are demonstration data.</span>
-          <span className="flex items-center gap-2">
-            <ShieldCheck size={13} /> Safe & secure shopping
-          </span>
+          <form
+            className="footer-subscribe"
+            onSubmit={(e) => {
+              e.preventDefault();
+              toast.success("You’re on the list! Thank you for subscribing.");
+              setEmail("");
+            }}
+          >
+            <input
+              aria-label="Newsletter email"
+              placeholder="Your email address"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <button type="submit" className="footer-subscribe-btn">
+              <span>Subscribe</span>
+              <ArrowRight size={13} />
+            </button>
+          </form>
         </div>
       </div>
     </footer>

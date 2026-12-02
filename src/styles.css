@@ -501,11 +501,12 @@
   margin-bottom: 23px;
 }
 .section-heading h2 {
-  font-size: 22px;
+  font-size: 27px;
+  font-weight: 700;
 }
 .section-heading p {
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 5px;
 }
 .view-all {
@@ -521,7 +522,7 @@
 }
 .categories-grid {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
@@ -533,18 +534,20 @@
   display: none;
 }
 .category-tile {
-  flex: 0 0 clamp(140px, 13.5vw, 195px);
+  flex: 0 0 116px;
   scroll-snap-align: start;
   text-align: center;
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 .category-image {
-  height: 90px;
+  width: 92px;
+  height: 92px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  margin-bottom: 12px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
   background: var(--secondary);
 }
 .category-image svg {
@@ -554,8 +557,8 @@
   color: var(--primary);
 }
 .category-image img {
-  height: 68px;
-  width: 81px;
+  height: 62%;
+  width: 62%;
   mix-blend-mode: multiply;
   object-fit: contain;
 }
@@ -1453,7 +1456,8 @@
     gap: 10px;
   }
   .category-image {
-    height: 76px;
+    width: 84px;
+    height: 84px;
   }
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1592,30 +1596,31 @@
     margin-bottom: 18px;
   }
   .section-heading h2 {
-    font-size: 19px;
+    font-size: 21px;
   }
   .section-heading p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .categories-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 19px 10px;
   }
   .category-image {
+    width: 72px;
     height: 72px;
-    margin-bottom: 9px;
+    margin: 0 auto 9px;
   }
   .category-image img {
-    width: 65px;
-    height: 58px;
+    width: 48px;
+    height: 48px;
   }
   .category-image svg {
     width: 31px;
     height: 31px;
   }
   .category-tile {
-    font-size: 9px;
-    line-height: 1.5;
+    font-size: 11px;
+    line-height: 1.4;
   }
   .listing-layout .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

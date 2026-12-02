@@ -498,48 +498,53 @@ export function MobileNav() {
 }
 
 export function ProductCard({ product: p }: { product: Product }) {
-  const { add, favorite, favorites, cart } = useDemo();
+  const { favorite, favorites } = useDemo();
   const liked = favorites.includes(p.id);
+
   return (
     <article className="product-card">
-      {p.badge && <span className="product-badge">{p.badge}</span>}
-      <Button
-        size="icon"
-        variant="ghost"
-        className={`favorite ${liked ? "is-favorite" : ""}`}
-        aria-label={`${liked ? "Remove" : "Add"} ${p.name} ${liked ? "from" : "to"} favorites`}
-        onClick={() => favorite(p.id)}
-      >
-        <Heart size={15} fill={liked ? "currentColor" : "none"} />
-      </Button>
-      <Link href={`/product/${p.id}`} className="product-image">
-        <img src={productImages[p.image]} alt={p.name} loading="lazy" width={220} height={220} />
-      </Link>
-      <p className="category">{p.category}</p>
-      <Link href={`/product/${p.id}`}>
-        <h3>{p.name}</h3>
-      </Link>
-      <p className="unit">{p.unit}</p>
-      <div className="product-rating">
-        <Star />
-        <span>{p.rating}</span>
-        <span className="text-muted-foreground">({p.reviews})</span>
-      </div>
-      <div className="flex justify-between items-center mt-3 gap-1">
-        <div className="product-price">
-          {money(p.price)}
-          <del>{money(p.original)}</del>
-        </div>
-        <Button
-          className="add-small"
-          size="icon"
-          variant="secondary"
-          onClick={() => add(p.id)}
-          aria-label={`Add ${p.name} to cart`}
-          disabled={p.stock === 0}
+      <div className="product-media">
+        {p.badge && <span className="product-badge">{p.badge}</span>}
+        <button
+          type="button"
+          className={`favorite ${liked ? "is-favorite" : ""}`}
+          aria-label={`${liked ? "Remove" : "Add"} ${p.name} ${liked ? "from" : "to"} favorites`}
+          onClick={() => favorite(p.id)}
         >
-          {cart[p.id] ? <Check size={13} /> : <Plus size={14} />}
-        </Button>
+          <Heart size={14} fill={liked ? "currentColor" : "none"} />
+        </button>
+        <Link href={`/product/${p.id}`} className="product-image">
+          <img src={productImages[p.image]} alt={p.name} loading="lazy" width={220} height={220} />
+        </Link>
+      </div>
+
+      <div className="product-body">
+        <div className="product-meta">
+          <span className="category">{p.category}</span>
+          {p.rating > 0 && (
+            <span className="product-rating">
+              <Star />
+              <span>{p.rating}</span>
+              <em>({p.reviews})</em>
+            </span>
+          )}
+        </div>
+
+        <Link href={`/product/${p.id}`} className="product-title-link">
+          <h3>{p.name}</h3>
+        </Link>
+        <p className="unit">{p.unit}</p>
+
+        <div className="product-footer">
+          <div className="product-price">
+            <span>{money(p.price)}</span>
+            {p.original > p.price && <del>{money(p.original)}</del>}
+          </div>
+
+          <Link href={`/product/${p.id}`} className="add-small" aria-label={`Buy ${p.name}`}>
+            Buy
+          </Link>
+        </div>
       </div>
     </article>
   );

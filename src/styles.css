@@ -583,7 +583,7 @@
   display: flex;
   flex-direction: column;
   min-height: 368px;
-  border: 1px solid oklch(0.91 0.005 155);
+  border: 1px solid oklch(0.84 0.01 157);
   border-radius: 8px;
   padding: 14px 14px 13px;
   position: relative;
@@ -739,11 +739,50 @@
 .product-footer {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid oklch(0.945 0.004 150);
+  border-top: 1px solid oklch(0.92 0.005 155);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+.product-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cart-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 31px;
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid oklch(0.84 0.01 157);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.12s ease;
+}
+.cart-small:hover:not(:disabled) {
+  background: var(--secondary);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.cart-small.in-cart {
+  background: var(--secondary);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.cart-small:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.cart-small:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .product-price {
   display: flex;
@@ -752,6 +791,7 @@
   font-size: 15px;
   font-weight: 700;
   color: var(--foreground);
+  white-space: nowrap;
 }
 .product-price del {
   font-size: 10.5px;
@@ -764,25 +804,21 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: var(--background);
-  color: var(--primary);
-  border: 1px solid oklch(0.83 0.045 156);
+  min-width: 58px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid var(--primary);
   height: 31px;
   padding: 0 14px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 1px 2px oklch(0.3 0.08 157 / 0.06);
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease,
+    opacity 0.18s ease,
     transform 0.12s ease;
 }
 .add-small:hover {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-color: var(--primary);
+  opacity: 0.9;
 }
 .add-small:active {
   transform: scale(0.96);
@@ -1774,6 +1810,13 @@
   }
   .product-media {
     height: 176px;
+  }
+  .cart-small {
+    width: 34px;
+  }
+  .add-small {
+    min-width: 52px;
+    padding: 0 11px;
   }
   .promo-grid {
     grid-template-columns: 1fr;

@@ -498,8 +498,9 @@ export function MobileNav() {
 }
 
 export function ProductCard({ product: p }: { product: Product }) {
-  const { favorite, favorites } = useDemo();
+  const { add, cart, favorite, favorites } = useDemo();
   const liked = favorites.includes(p.id);
+  const inCart = (cart[p.id] ?? 0) > 0;
 
   return (
     <article className="product-card">
@@ -541,9 +542,21 @@ export function ProductCard({ product: p }: { product: Product }) {
             {p.original > p.price && <del>{money(p.original)}</del>}
           </div>
 
-          <Link href={`/product/${p.id}`} className="add-small" aria-label={`Buy ${p.name}`}>
-            Buy
-          </Link>
+          <div className="product-actions">
+            <button
+              type="button"
+              className={`cart-small ${inCart ? "in-cart" : ""}`}
+              title="Add to cart"
+              aria-label={`Add ${p.name} to cart`}
+              disabled={p.stock === 0}
+              onClick={() => add(p.id)}
+            >
+              {inCart ? <Check size={15} /> : <ShoppingCart size={15} />}
+            </button>
+            <Link href={`/product/${p.id}`} className="add-small" aria-label={`Buy ${p.name}`}>
+              Buy
+            </Link>
+          </div>
         </div>
       </div>
     </article>

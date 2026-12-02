@@ -15,13 +15,15 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <DemoProvider>
-        {!dashboard && <Header />}
-        {children}
-        {!dashboard && (
-          <>
+        {dashboard ? (
+          children
+        ) : (
+          <div className="min-h-screen flex flex-col">
+            <Header />
+            <div className="flex-1">{children}</div>
             <Footer />
             <MobileNav />
-          </>
+          </div>
         )}
         <Toaster richColors position="bottom-right" />
       </DemoProvider>

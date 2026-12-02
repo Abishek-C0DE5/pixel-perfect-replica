@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Copy,
   Check,
+  Pencil,
   Trash2,
   Ticket,
 } from "lucide-react";
@@ -52,6 +53,8 @@ export function AccountView({ section }: { section: string }) {
     setLocation,
   } = useDemo();
   const [draftProfile, setDraftProfile] = useState(profile);
+  const [draftLocation, setDraftLocation] = useState(location);
+  const [editingProfile, setEditingProfile] = useState(false);
   const initials =
     profile.name
       .split(/\s+/)
@@ -106,7 +109,7 @@ export function AccountView({ section }: { section: string }) {
   const [preference, setPreference] = useState({ email: true, sms: false, offers: true });
 
   return (
-    <main className="container-dovan pt-6">
+    <main className="container-dovan">
       <div className="account-layout">
         <aside>
           <div className="flex gap-3 items-center pb-5 mb-4 border-b border-border">
@@ -141,107 +144,188 @@ export function AccountView({ section }: { section: string }) {
           </p>
 
           {section === "profile" ? (
-            <div className="space-y-6 max-w-3xl">
-              <div className="panel flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-8">
+              <div className="pb-6 border-b border-border flex flex-wrap items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
-                  <span className="w-14 h-14 rounded-full bg-secondary text-primary grid place-items-center text-lg font-bold shrink-0">
+                  <span className="w-16 h-16 rounded-full bg-secondary text-primary grid place-items-center text-xl font-bold shrink-0">
                     {initials}
                   </span>
                   <div>
-                    <h2 className="text-base font-bold">{profile.name}</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">{profile.email}</p>
-                    <p className="text-[11px] text-primary font-medium mt-1">
-                      Dovan community member · Since Nov 2026
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h2 className="text-xl font-bold text-foreground">{profile.name}</h2>
+                      <span className="px-2.5 py-0.5 rounded-full bg-secondary text-primary text-[11px] font-semibold">
+                        Member since Nov 2026
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {profile.email} · {profile.phone}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-6 text-center">
-                  <div>
-                    <strong className="block text-base">{orders.length}</strong>
-                    <span className="text-[11px] text-muted-foreground">Orders</span>
-                  </div>
-                  <div className="h-7 w-px bg-border" />
-                  <div>
-                    <strong className="block text-base">{favorites.length}</strong>
-                    <span className="text-[11px] text-muted-foreground">Favorites</span>
-                  </div>
-                  <div className="h-7 w-px bg-border" />
-                  <div>
-                    <strong className="block text-base">{points.toLocaleString()}</strong>
-                    <span className="text-[11px] text-muted-foreground">Points</span>
-                  </div>
-                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/account/settings">
+                    <Pencil size={13} />
+                    Edit profile
+                  </Link>
+                </Button>
               </div>
 
-              <form
-                className="panel"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setProfile(draftProfile);
-                  toast.success("Your profile has been updated.");
-                }}
-              >
-                <div className="flex items-center justify-between gap-2 mb-5">
-                  <div>
-                    <h3 className="text-sm font-bold">Personal information</h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Keep your contact details and default city up to date.
-                    </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-8 border-b border-border">
+                <Link
+                  href="/account/orders"
+                  className="group block sm:pr-6 sm:border-r sm:border-border"
+                >
+                  <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
+                    <span>Total orders</span>
+                    <ShoppingBag size={16} className="text-primary" />
                   </div>
-                </div>
-                <div className="form-grid">
-                  {(
-                    [
-                      ["name", "Full name", "text"],
-                      ["email", "Email address", "email"],
-                      ["phone", "Phone number", "text"],
-                    ] as const
-                  ).map(([key, label, type]) => (
-                    <label key={key} className="form-field">
-                      {label}
-                      <input
-                        required
-                        type={type}
-                        value={draftProfile[key]}
-                        onChange={(e) =>
-                          setDraftProfile({ ...draftProfile, [key]: e.target.value })
-                        }
-                        {...(key === "phone" ? { pattern: "[0-9]{10}" } : { minLength: 2 })}
-                      />
-                    </label>
-                  ))}
-                  <label className="form-field">
-                    Delivery city
-                    <select value={location} onChange={(e) => setLocation(e.target.value)}>
-                      {["Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara"].map((city) => (
-                        <option key={city} value={city}>
-                          {city}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
-                  <div className="flex items-center gap-4 text-xs">
-                    <Link
-                      href="/account/addresses"
-                      className="text-primary font-medium hover:underline"
-                    >
-                      Manage addresses →
-                    </Link>
+                  <strong className="block text-2xl font-bold text-foreground mt-2">
+                    {orders.length}
+                  </strong>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-2 group-hover:underline">
+                    View order history <ArrowRight size={12} />
+                  </span>
+                </Link>
+
+                <Link
+                  href="/account/favorites"
+                  className="group block sm:pr-6 sm:border-r sm:border-border"
+                >
+                  <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
+                    <span>Saved favorites</span>
+                    <Heart size={16} className="text-primary" />
+                  </div>
+                  <strong className="block text-2xl font-bold text-foreground mt-2">
+                    {favorites.length}
+                  </strong>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-2 group-hover:underline">
+                    Browse saved items <ArrowRight size={12} />
+                  </span>
+                </Link>
+
+                <Link href="/account/rewards" className="group block">
+                  <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
+                    <span>Dovan rewards</span>
+                    <Gift size={16} className="text-primary" />
+                  </div>
+                  <strong className="block text-2xl font-bold text-foreground mt-2">
+                    {points.toLocaleString()} pts
+                  </strong>
+                  <div className="mt-2.5 h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${Math.min(100, Math.round((points / 2000) * 100))}%` }}
+                    />
+                  </div>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div className="lg:col-span-7 space-y-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-bold text-foreground">Latest order</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Your most recent delivery status
+                      </p>
+                    </div>
                     <Link
                       href="/account/orders"
-                      className="text-primary font-medium hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                     >
-                      View orders →
+                      All orders <ArrowRight size={13} />
                     </Link>
                   </div>
-                  <Button type="submit">
-                    Save changes
-                    <Check size={15} />
-                  </Button>
+
+                  {orders[0] ? (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+                        <div>
+                          <div className="flex items-center gap-2.5">
+                            <strong className="text-sm font-bold text-foreground">
+                              {orders[0].id}
+                            </strong>
+                            <Status value={orders[0].status} />
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Placed on {orders[0].date} · {orders[0].items.length}{" "}
+                            {orders[0].items.length === 1 ? "item" : "items"} · {orders[0].payment}
+                          </p>
+                        </div>
+                        <strong className="text-base font-bold text-foreground">
+                          {money(orders[0].total)}
+                        </strong>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                        {["Confirmed", "Preparing", "Delivered"].map((step, i) => {
+                          const currentStep =
+                            orders[0]?.status === "Delivered"
+                              ? 2
+                              : orders[0]?.status === "Preparing"
+                                ? 1
+                                : 0;
+                          const done = i <= currentStep;
+                          return (
+                            <div key={step} className="space-y-1.5">
+                              <div
+                                className={`h-1.5 rounded-full ${
+                                  done ? "bg-primary" : "bg-muted"
+                                }`}
+                              />
+                              <span
+                                className={
+                                  done ? "font-semibold text-foreground" : "text-muted-foreground"
+                                }
+                              >
+                                {step}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground py-4">
+                      You haven&apos;t placed an order yet.
+                    </p>
+                  )}
                 </div>
-              </form>
+
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-bold text-foreground">Delivery &amp; contact</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Default shipping details
+                      </p>
+                    </div>
+                    <Link
+                      href="/account/addresses"
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      Manage
+                    </Link>
+                  </div>
+
+                  <dl className="divide-y divide-border border-t border-border text-xs">
+                    <div className="flex justify-between gap-4 py-3">
+                      <dt className="text-muted-foreground">Default city</dt>
+                      <dd className="font-semibold text-foreground">{location}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4 py-3">
+                      <dt className="text-muted-foreground">Primary address</dt>
+                      <dd className="font-semibold text-foreground text-right max-w-[220px]">
+                        {addresses[0]?.address ?? "Not set"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4 py-3">
+                      <dt className="text-muted-foreground">Contact phone</dt>
+                      <dd className="font-semibold text-foreground">{profile.phone}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
             </div>
           ) : section === "addresses" ? (
             <>
@@ -550,49 +634,164 @@ export function AccountView({ section }: { section: string }) {
               ))}
             </>
           ) : (
-            <form
-              className="max-w-xl"
-              onSubmit={(e) => {
-                e.preventDefault();
-                toast.success("Your preferences have been saved.");
-              }}
-            >
-              <h3 className="text-lg mb-4">Notification preferences</h3>
-              {[
-                ["email", "Order updates by email"],
-                ["sms", "Delivery updates by SMS"],
-                ["offers", "Fresh deals and special offers"],
-              ].map(([key, label]) => {
-                const k = key as keyof typeof preference;
-                return (
-                  <label
-                    className="flex items-center justify-between border-b border-border py-5 text-sm"
-                    key={key}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div className="panel xl:col-span-7">
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div>
+                    <h3 className="text-base font-bold text-foreground">Personal information</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Your account identity and default delivery city.
+                    </p>
+                  </div>
+                  {!editingProfile && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setDraftProfile(profile);
+                        setDraftLocation(location);
+                        setEditingProfile(true);
+                      }}
+                    >
+                      <Pencil size={13} />
+                      Edit
+                    </Button>
+                  )}
+                </div>
+
+                {!editingProfile ? (
+                  <dl className="divide-y divide-border border-y border-border text-sm">
+                    {[
+                      ["Full name", profile.name],
+                      ["Email address", profile.email],
+                      ["Phone number", profile.phone],
+                      ["Delivery city", location],
+                    ].map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-4 py-3.5">
+                        <dt className="text-muted-foreground font-medium">{label}</dt>
+                        <dd className="font-semibold text-foreground text-right">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setProfile(draftProfile);
+                      setLocation(draftLocation);
+                      setEditingProfile(false);
+                      toast.success("Personal information updated.");
+                    }}
                   >
-                    {label}
-                    <input
-                      type="checkbox"
-                      checked={preference[k]}
-                      onChange={(e) => setPreference({ ...preference, [k]: e.target.checked })}
-                    />
-                  </label>
-                );
-              })}
-              <label className="form-field mt-6">
-                Preferred language
-                <select>
-                  <option>English</option>
-                  <option>नेपाली</option>
-                </select>
-              </label>
-              <Button type="submit" className="mt-6">
-                Save preferences
-                <Check />
-              </Button>
-              <p className="text-xs text-muted-foreground mt-8">
-                This is a demo account. No real personal data or authentication is used.
-              </p>
-            </form>
+                    <div className="form-grid">
+                      {(
+                        [
+                          ["name", "Full name", "text"],
+                          ["email", "Email address", "email"],
+                          ["phone", "Phone number", "text"],
+                        ] as const
+                      ).map(([key, label, type]) => (
+                        <label key={key} className="form-field">
+                          {label}
+                          <input
+                            required
+                            type={type}
+                            value={draftProfile[key]}
+                            onChange={(e) =>
+                              setDraftProfile({ ...draftProfile, [key]: e.target.value })
+                            }
+                            {...(key === "phone" ? { pattern: "[0-9]{10}" } : { minLength: 2 })}
+                          />
+                        </label>
+                      ))}
+                      <label className="form-field">
+                        Delivery city
+                        <select
+                          value={draftLocation}
+                          onChange={(e) => setDraftLocation(e.target.value)}
+                        >
+                          {["Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara"].map((city) => (
+                            <option key={city} value={city}>
+                              {city}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    <div className="mt-6 flex justify-end gap-2 pt-4 border-t border-border">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                          setDraftProfile(profile);
+                          setDraftLocation(location);
+                          setEditingProfile(false);
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={
+                          draftProfile.name === profile.name &&
+                          draftProfile.email === profile.email &&
+                          draftProfile.phone === profile.phone &&
+                          draftLocation === location
+                        }
+                      >
+                        Save changes
+                        <Check size={15} />
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              <div className="panel xl:col-span-5">
+                <h3 className="text-base font-bold text-foreground mb-1">
+                  Notification preferences
+                </h3>
+                <p className="text-xs text-muted-foreground mb-4">
+                  Changes apply immediately to your demo account.
+                </p>
+                {[
+                  ["email", "Order updates by email"],
+                  ["sms", "Delivery updates by SMS"],
+                  ["offers", "Fresh deals and special offers"],
+                ].map(([key, label]) => {
+                  const k = key as keyof typeof preference;
+                  return (
+                    <label
+                      className="flex items-center justify-between border-b border-border py-4 text-sm cursor-pointer"
+                      key={key}
+                    >
+                      <span>{label}</span>
+                      <input
+                        type="checkbox"
+                        checked={preference[k]}
+                        onChange={(e) => {
+                          setPreference({ ...preference, [k]: e.target.checked });
+                          toast.success(`${label} ${e.target.checked ? "enabled" : "disabled"}`);
+                        }}
+                      />
+                    </label>
+                  );
+                })}
+                <label className="form-field mt-5">
+                  Preferred language
+                  <select
+                    onChange={(e) => toast.success(`Language set to ${e.target.value}`)}
+                  >
+                    <option>English</option>
+                    <option>नेपाली</option>
+                  </select>
+                </label>
+                <p className="text-xs text-muted-foreground mt-6">
+                  This is a demo account. No real personal data or authentication is used.
+                </p>
+              </div>
+            </div>
           )}
         </section>
       </div>

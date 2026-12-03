@@ -11,6 +11,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   const pathname = usePathname() ?? "/";
   const dashboard = /^\/(admin|seller|delivery)(\/|$)/.test(pathname);
+  const account = /^\/account(\/|$)/.test(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -21,7 +22,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <div className="min-h-screen flex flex-col">
             <Header />
             <div className="flex-1">{children}</div>
-            <Footer />
+            {!account && <Footer />}
             <MobileNav />
           </div>
         )}

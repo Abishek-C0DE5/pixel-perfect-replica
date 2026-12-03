@@ -13,10 +13,16 @@ import {
   LifeBuoy,
   Settings,
   Plus,
+  ArrowLeft,
   ArrowRight,
   Copy,
   Check,
+  Download,
+  Eye,
+  EyeOff,
+  Lock,
   Pencil,
+  RotateCcw,
   Trash2,
   Ticket,
 } from "lucide-react";
@@ -51,10 +57,17 @@ export function AccountView({ section }: { section: string }) {
     setProfile,
     location,
     setLocation,
+    add,
   } = useDemo();
   const [draftProfile, setDraftProfile] = useState(profile);
   const [draftLocation, setDraftLocation] = useState(location);
   const [editingProfile, setEditingProfile] = useState(false);
+  const [editingPassword, setEditingPassword] = useState(false);
+  const [passwordUpdatedAt, setPasswordUpdatedAt] = useState("Nov 2026");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const initials =
     profile.name
       .split(/\s+/)
@@ -112,13 +125,13 @@ export function AccountView({ section }: { section: string }) {
     <main className="container-dovan">
       <div className="account-layout">
         <aside>
-          <div className="flex gap-3 items-center pb-5 mb-4 border-b border-border">
-            <span className="w-10 h-10 rounded-full bg-secondary text-primary grid place-items-center font-semibold">
+          <div className="flex gap-3.5 items-center pb-5 mb-4 border-b border-border">
+            <span className="w-12 h-12 rounded-full bg-secondary text-primary grid place-items-center text-base font-bold shrink-0">
               {initials}
             </span>
             <div>
-              <strong className="text-sm">{profile.name}</strong>
-              <p className="text-[10px] text-muted-foreground mt-1">Dovan community member</p>
+              <strong className="text-base font-bold text-foreground block">{profile.name}</strong>
+              <p className="text-xs text-muted-foreground mt-0.5">Dovan community member</p>
             </div>
           </div>
           <nav className="account-nav">
@@ -135,7 +148,7 @@ export function AccountView({ section }: { section: string }) {
           <h1 className="page-title">
             {accountPages.find((p) => p[0] === section)?.[1] ?? "My account"}
           </h1>
-          <p className="page-subtitle mb-7">
+          <p className="page-subtitle mb-5">
             {section === "favorites"
               ? "A little collection of the things you love."
               : section === "rewards"
@@ -143,7 +156,23 @@ export function AccountView({ section }: { section: string }) {
                 : "Your everyday details, all in one place."}
           </p>
 
-          {section === "profile" ? (
+          {section === "orders" && (
+            <div className="tabs !mt-0 !mb-5 shrink-0">
+              {["All orders", "Preparing", "Delivered"].map((t) => (
+                <button
+                  type="button"
+                  key={t}
+                  className={tab === t ? "active" : ""}
+                  onClick={() => setTab(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="account-scroll">
+            {section === "profile" ? (
             <div className="space-y-8">
               <div className="pb-6 border-b border-border flex flex-wrap items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
@@ -372,55 +401,218 @@ export function AccountView({ section }: { section: string }) {
               />
             )
           ) : section === "orders" ? (
-            <>
-              <div className="tabs">
-                {["All orders", "Preparing", "Delivered"].map((t) => (
-                  <Button
-                    key={t}
-                    variant="ghost"
-                    className={tab === t ? "active" : ""}
-                    onClick={() => setTab(t)}
-                  >
-                    {t}
-                  </Button>
-                ))}
-              </div>
-              {orders
-                .filter((o) => tab === "All orders" || o.status === tab)
-                .map((o) => (
-                  <div className="record-card" key={o.id}>
-                    <div className="flex justify-between items-center gap-3">
-                      <div>
-                        <strong className="text-sm">{o.id}</strong>
-                        <p className="text-[10px] text-muted-foreground mt-2">
-                          {o.date} · {o.items.length} items
-                        </p>
+            <div className={order ? "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" : ""}>
+              <div className={order ? "hidden lg:block lg:col-span-5" : ""}>
+                {orders
+                  .filter((o) => tab === "All orders" || o.status === tab)
+                  .map((o) => {
+                    const active = order?.id === o.id;
+                    return (
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setOrder(active ? null : o)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setOrder(active ? null : o);
+                          }
+                        }}
+                        className={`record-card cursor-pointer transition-colors ${
+                          active
+                            ? "border-primary bg-secondary/25"
+                            : "hover:border-foreground/30"
+                        }`}
+                        key={o.id}
+                      >
+                        <div className="flex justify-between items-center gap-3">
+                          <div>
+                            <strong className="text-sm font-bold text-foreground">{o.id}</strong>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {o.date} · {o.items.length}{" "}
+                              {o.items.length === 1 ? "item" : "items"}
+                            </p>
+                          </div>
+                          <Status value={o.status} />
+                        </div>
+                        <div className="flex gap-3 items-center mt-4">
+                          {o.items.slice(0, 3).map((item) => {
+                            const p = products.find((prod) => prod.id === item.id);
+                            return p ? (
+                              <img
+                                key={p.id}
+                                src={productImages[p.image]}
+                                alt={p.name}
+                                width={42}
+                                height={42}
+                                className="w-10 h-10 object-contain"
+                              />
+                            ) : null;
+                          })}
+                          <strong className="ml-auto text-sm font-bold text-foreground">
+                            {money(o.total)}
+                          </strong>
+                          {!order && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                              View order <ArrowRight size={13} />
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <Status value={o.status} />
+                    );
+                  })}
+              </div>
+
+              {order && (
+                <div className="lg:col-span-7 lg:sticky lg:top-0 min-w-0 space-y-4 animate-in slide-in-from-right-4 fade-in duration-200">
+                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-lg sm:text-xl font-bold text-foreground">{order.id}</h3>
+                        <Status value={order.status} />
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {order.date} · {order.items.length}{" "}
+                        {order.items.length === 1 ? "item" : "items"} · {order.payment}
+                      </p>
                     </div>
-                    <div className="flex gap-3 items-center mt-5">
-                      {o.items.slice(0, 3).map((item) => {
-                        const p = products.find((prod) => prod.id === item.id);
-                        return p ? (
+                    <button
+                      type="button"
+                      className="p-1.5 rounded-md text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                      aria-label="Close order details"
+                      onClick={() => setOrder(null)}
+                    >
+                      <ArrowLeft size={16} />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs">
+                    {["Confirmed", "Preparing", "Delivered"].map((step, i) => {
+                      const currentStep =
+                        order.status === "Delivered" ? 2 : order.status === "Preparing" ? 1 : 0;
+                      const done = i <= currentStep;
+                      return (
+                        <div key={step} className="flex items-center gap-2 flex-1 min-w-0">
+                          <span
+                            className={`h-2 w-2 rounded-full shrink-0 ${
+                              done ? "bg-primary" : "bg-border"
+                            }`}
+                          />
+                          <span
+                            className={`truncate ${
+                              done ? "font-semibold text-foreground" : "text-muted-foreground"
+                            }`}
+                          >
+                            {step}
+                          </span>
+                          {i < 2 && (
+                            <span
+                              className={`h-px flex-1 ${
+                                i < currentStep ? "bg-primary" : "bg-border"
+                              }`}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="divide-y divide-border border-t border-border">
+                    {order.items.map((item) => {
+                      const p = products.find((x) => x.id === item.id);
+                      return p ? (
+                        <div key={item.id} className="flex gap-3 items-center py-2.5">
                           <img
-                            key={p.id}
                             src={productImages[p.image]}
                             alt={p.name}
-                            width={45}
-                            height={45}
-                            className="w-11 h-11 object-contain"
+                            width={44}
+                            height={44}
+                            className="w-11 h-11 object-contain rounded bg-muted p-1 shrink-0"
                           />
-                        ) : null;
-                      })}
-                      <strong className="ml-auto text-sm">{money(o.total)}</strong>
-                      <Button variant="outline" size="sm" onClick={() => setOrder(o)}>
-                        View order
-                        <ArrowRight />
-                      </Button>
-                    </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">
+                              {p.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {p.unit} × {item.quantity}
+                            </p>
+                          </div>
+                          <strong className="text-sm font-semibold text-foreground shrink-0">
+                            {money(p.price * item.quantity)}
+                          </strong>
+                        </div>
+                      ) : null;
+                    })}
                   </div>
-                ))}
-            </>
+
+                  <dl className="space-y-2 pt-3 border-t border-border text-sm">
+                    <div className="flex flex-wrap justify-between gap-2 text-xs">
+                      <dt className="text-muted-foreground">Delivery address</dt>
+                      <dd className="font-medium text-foreground text-right">{order.address}</dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 text-xs">
+                      <dt className="text-muted-foreground">Payment</dt>
+                      <dd className="font-medium text-foreground text-right">{order.payment}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4 pt-2.5 border-t border-border font-bold text-base">
+                      <dt>Total</dt>
+                      <dd>{money(order.total)}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        order.items.forEach((item) => add(item.id, item.quantity));
+                        toast.success(`Added items from ${order.id} to your cart`);
+                      }}
+                    >
+                      <RotateCcw size={14} />
+                      Reorder items
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        const lines = [
+                          `DOVAN RECEIPT — ${order.id}`,
+                          `Date: ${order.date}`,
+                          `Status: ${order.status}`,
+                          `Delivery: ${order.address}`,
+                          `Payment: ${order.payment}`,
+                          "",
+                          "Items:",
+                          ...order.items.map((item) => {
+                            const p = products.find((x) => x.id === item.id);
+                            return p
+                              ? `- ${p.name} (${p.unit}) x${item.quantity}: ${money(p.price * item.quantity)}`
+                              : `- ${item.id} x${item.quantity}`;
+                          }),
+                          "",
+                          `Total: ${money(order.total)}`,
+                        ];
+                        const blob = new Blob([lines.join("\n")], {
+                          type: "text/plain;charset=utf-8",
+                        });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = `dovan-receipt-${order.id}.txt`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        toast.success(`Receipt downloaded for ${order.id}`);
+                      }}
+                    >
+                      <Download size={14} />
+                      Download receipt
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : section === "notifications" ? (
             <>
               <div className="flex justify-end mb-3">
@@ -593,23 +785,30 @@ export function AccountView({ section }: { section: string }) {
                 </Button>
               </div>
               {tickets.map((t) => (
-                <div className="record-card flex justify-between gap-3" key={t.id}>
-                  <div>
-                    <h3>{t.subject}</h3>
-                    <p className="text-xs text-muted-foreground mt-2">
+                <div
+                  className="record-card flex flex-wrap items-center justify-between gap-4 hover:border-primary/50 transition-colors"
+                  key={t.id}
+                >
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="font-semibold text-foreground">{t.subject}</h3>
+                      <Status value={t.status} />
+                    </div>
+                    <p className="text-xs text-muted-foreground truncate max-w-xl">
+                      {t.message}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
                       {t.id} · {t.date}
                     </p>
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="px-0 mt-2"
-                      onClick={() => setTicketDetail(t)}
-                    >
-                      View conversation
-                      <ArrowRight />
-                    </Button>
                   </div>
-                  <Status value={t.status} />
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
+                    onClick={() => setTicketDetail(t)}
+                  >
+                    Open ticket
+                    <ArrowRight size={13} />
+                  </button>
                 </div>
               ))}
               <h3 className="text-lg mt-8 mb-4">Common questions</h3>
@@ -634,31 +833,31 @@ export function AccountView({ section }: { section: string }) {
               ))}
             </>
           ) : (
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              <div className="panel xl:col-span-7">
-                <div className="flex items-center justify-between gap-3 mb-5">
-                  <div>
-                    <h3 className="text-base font-bold text-foreground">Personal information</h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Your account identity and default delivery city.
-                    </p>
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
+              <div className="xl:col-span-7 space-y-8">
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div>
+                      <h3 className="text-base font-bold text-foreground">Personal information</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Your account identity and default delivery city.
+                      </p>
+                    </div>
+                    {!editingProfile && (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
+                        onClick={() => {
+                          setDraftProfile(profile);
+                          setDraftLocation(location);
+                          setEditingProfile(true);
+                        }}
+                      >
+                        <Pencil size={13} />
+                        Edit
+                      </button>
+                    )}
                   </div>
-                  {!editingProfile && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setDraftProfile(profile);
-                        setDraftLocation(location);
-                        setEditingProfile(true);
-                      }}
-                    >
-                      <Pencil size={13} />
-                      Edit
-                    </Button>
-                  )}
-                </div>
 
                 {!editingProfile ? (
                   <dl className="divide-y divide-border border-y border-border text-sm">
@@ -748,7 +947,141 @@ export function AccountView({ section }: { section: string }) {
                 )}
               </div>
 
-              <div className="panel xl:col-span-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div>
+                      <h3 className="text-base font-bold text-foreground">
+                        Password &amp; security
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Keep your demo account password updated.
+                      </p>
+                    </div>
+                    {!editingPassword && (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
+                        onClick={() => setEditingPassword(true)}
+                      >
+                        <Lock size={13} />
+                        Change password
+                      </button>
+                    )}
+                  </div>
+
+                  {!editingPassword ? (
+                    <dl className="divide-y divide-border border-y border-border text-sm">
+                      <div className="flex justify-between gap-4 py-3.5">
+                        <dt className="text-muted-foreground font-medium">Password</dt>
+                        <dd className="font-semibold text-foreground tracking-widest">
+                          ••••••••••••
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-4 py-3.5">
+                        <dt className="text-muted-foreground font-medium">Last updated</dt>
+                        <dd className="font-semibold text-foreground">{passwordUpdatedAt}</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (newPassword.length < 8) {
+                          toast.error("New password must be at least 8 characters.");
+                          return;
+                        }
+                        if (newPassword !== confirmPassword) {
+                          toast.error("New passwords do not match.");
+                          return;
+                        }
+                        setCurrentPassword("");
+                        setNewPassword("");
+                        setConfirmPassword("");
+                        setShowPasswords(false);
+                        setEditingPassword(false);
+                        setPasswordUpdatedAt("Just now");
+                        toast.success("Password updated.");
+                      }}
+                    >
+                      <div className="space-y-4">
+                        <label className="form-field">
+                          Current password
+                          <input
+                            required
+                            type={showPasswords ? "text" : "password"}
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            placeholder="Enter current password"
+                          />
+                        </label>
+                        <div className="form-grid">
+                          <label className="form-field">
+                            New password
+                            <input
+                              required
+                              minLength={8}
+                              type={showPasswords ? "text" : "password"}
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                              placeholder="Minimum 8 characters"
+                            />
+                          </label>
+                          <label className="form-field">
+                            Confirm new password
+                            <input
+                              required
+                              minLength={8}
+                              type={showPasswords ? "text" : "password"}
+                              value={confirmPassword}
+                              onChange={(e) => setConfirmPassword(e.target.value)}
+                              placeholder="Re-enter new password"
+                            />
+                          </label>
+                        </div>
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                          onClick={() => setShowPasswords(!showPasswords)}
+                        >
+                          {showPasswords ? <EyeOff size={14} /> : <Eye size={14} />}
+                          {showPasswords ? "Hide passwords" : "Show passwords"}
+                        </button>
+                        {confirmPassword.length > 0 && newPassword !== confirmPassword && (
+                          <p className="text-xs text-destructive">Passwords do not match.</p>
+                        )}
+                      </div>
+                      <div className="mt-6 flex justify-end gap-2 pt-4 border-t border-border">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setCurrentPassword("");
+                            setNewPassword("");
+                            setConfirmPassword("");
+                            setShowPasswords(false);
+                            setEditingPassword(false);
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={
+                            !currentPassword ||
+                            newPassword.length < 8 ||
+                            newPassword !== confirmPassword
+                          }
+                        >
+                          Update password
+                          <Check size={15} />
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+
+              <div className="xl:col-span-5">
                 <h3 className="text-base font-bold text-foreground mb-1">
                   Notification preferences
                 </h3>
@@ -793,6 +1126,7 @@ export function AccountView({ section }: { section: string }) {
               </div>
             </div>
           )}
+          </div>
         </section>
       </div>
 
@@ -839,47 +1173,6 @@ export function AccountView({ section }: { section: string }) {
               <Check />
             </Button>
           </form>
-        </Modal>
-      )}
-
-      {order && (
-        <Modal title={`Order ${order.id}`} close={() => setOrder(null)}>
-          <div className="flex justify-between items-center mb-5">
-            <span className="text-xs text-muted-foreground">{order.date}</span>
-            <Status value={order.status} />
-          </div>
-          {order.items.map((item) => {
-            const p = products.find((x) => x.id === item.id);
-            return p ? (
-              <div key={item.id} className="flex gap-4 items-center py-3 border-b border-border">
-                <img
-                  src={productImages[p.image]}
-                  alt={p.name}
-                  width={45}
-                  height={45}
-                  className="w-12 h-12 object-contain"
-                />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{p.name}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {p.unit} × {item.quantity}
-                  </p>
-                </div>
-                <span className="text-xs">{money(p.price * item.quantity)}</span>
-              </div>
-            ) : null;
-          })}
-          <div className="summary-row">
-            <span>Total</span>
-            <strong>{money(order.total)}</strong>
-          </div>
-          <p className="text-xs text-muted-foreground mt-4">{order.address}</p>
-          <p className="text-xs text-muted-foreground mt-2">{order.payment}</p>
-          <p className="text-xs text-primary mt-6">
-            {order.status === "Delivered"
-              ? "Delivered with care. Thank you for shopping with Dovan."
-              : "Your order is being carefully prepared for delivery."}
-          </p>
         </Modal>
       )}
 

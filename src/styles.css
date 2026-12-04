@@ -933,10 +933,34 @@
 .footer-grid h4 {
   margin-bottom: 16px;
 }
-.footer-grid a {
+.footer-grid a:not(.brand) {
+  position: relative;
   display: block;
+  width: fit-content;
   margin-bottom: 11px;
   color: var(--muted-foreground);
+  transition:
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer-grid a:not(.brand)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer-grid a:not(.brand):hover {
+  color: var(--primary);
+  transform: translateX(3px);
+}
+.footer-grid a:not(.brand):hover::after {
+  transform: scaleX(1);
 }
 .footer-bottom {
   border-top: 1px solid var(--border);

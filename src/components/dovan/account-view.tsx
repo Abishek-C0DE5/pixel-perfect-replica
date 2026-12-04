@@ -134,13 +134,35 @@ export function AccountView({ section }: { section: string }) {
               <p className="text-xs text-muted-foreground mt-0.5">Dovan community member</p>
             </div>
           </div>
-          <nav className="account-nav">
+          <nav className="account-nav hidden md:flex">
             {accountPages.map(([id, label, Icon]) => (
               <Link href={`/account/${id}`} className={section === id ? "active" : ""} key={id}>
                 <Icon size={17} />
                 {label}
               </Link>
             ))}
+          </nav>
+          <nav
+            aria-label="Account sections"
+            className="flex md:hidden gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {accountPages.map(([id, label, Icon]) => {
+              const active = section === id;
+              return (
+                <Link
+                  key={id}
+                  href={`/account/${id}`}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-medium shrink-0 transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-foreground border-border hover:border-primary/50"
+                  }`}
+                >
+                  <Icon size={14} />
+                  {label}
+                </Link>
+              );
+            })}
           </nav>
         </aside>
 
@@ -665,7 +687,7 @@ export function AccountView({ section }: { section: string }) {
             </>
           ) : section === "rewards" ? (
             <>
-              <div className="bg-secondary p-7 rounded-lg flex justify-between gap-5 items-center">
+              <div className="bg-secondary p-6 sm:p-7 rounded-lg flex flex-col sm:flex-row justify-between gap-5 items-start sm:items-center">
                 <div>
                   <span className="text-xs text-primary font-semibold">YOUR DOVAN POINTS</span>
                   <h2 className="text-4xl text-primary mt-3">{points.toLocaleString()}</h2>
@@ -760,7 +782,7 @@ export function AccountView({ section }: { section: string }) {
                   </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4 mt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                 {[
                   ["Friends invited", "3"],
                   ["Successful referrals", "2"],

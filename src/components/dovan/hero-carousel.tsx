@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Leaf } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resolveBannerImage } from "@/components/dovan/images";
 import type { HeroSlide } from "@/lib/dovan/cms";
@@ -36,11 +36,6 @@ export function HeroCarousel({
           fetchPriority="high"
         />
         <div className="hero-copy">
-          {slide.eyebrow && (
-            <div className="hero-eyebrow">
-              <Leaf size={13} /> {slide.eyebrow}
-            </div>
-          )}
           <h1>
             {slide.titleLine1}
             {(slide.titleLine2 || slide.highlight) && <br />}

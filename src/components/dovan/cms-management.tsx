@@ -24,7 +24,7 @@ import { slugify, type CmsPage, type HeroSlide } from "@/lib/dovan/cms";
 import { useDemo } from "@/lib/dovan/store";
 
 const emptySlide: Omit<HeroSlide, "id"> = {
-  eyebrow: "FRESH PICKS. EVERY DAY.",
+  eyebrow: "",
   titleLine1: "New season.",
   titleLine2: "Fresh",
   highlight: "arrivals.",

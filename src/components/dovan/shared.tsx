@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   Check,
@@ -12,6 +13,7 @@ import {
   Grid2X2,
   Heart,
   Home,
+  Layers,
   MapPin,
   Menu,
   Minus,
@@ -136,6 +138,7 @@ export function Modal({
 export function Header() {
   const { cart, products, profile, add } = useDemo();
   const [search, setSearch] = useState("");
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState([
@@ -161,25 +164,78 @@ export function Header() {
     <>
       <header className="site-header">
         <div className="container-dovan header-main">
-          <Brand />
-          <form
-            className="searchbox"
-            onSubmit={(e) => {
-              e.preventDefault();
-              router.push(shopHref({ q: search }));
-            }}
-          >
-            <button type="submit" className="searchbox-icon" aria-label="Submit search">
-              <Search size={15} />
-            </button>
-            <input
-              aria-label="Search products"
-              placeholder="Search groceries..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </form>
-          <div className="header-actions">
+          {mobileSearchOpen ? (
+            <form
+              className="flex md:hidden items-center gap-2 w-full"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setMobileSearchOpen(false);
+                router.push(shopHref({ q: search }));
+              }}
+            >
+              <button
+                type="button"
+                className="p-2 -ml-1 text-foreground cursor-pointer shrink-0"
+                aria-label="Close search"
+                onClick={() => setMobileSearchOpen(false)}
+              >
+                <ArrowLeft size={19} />
+              </button>
+              <input
+                autoFocus
+                aria-label="Search products"
+                placeholder="Search groceries..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="flex-1 !py-2 text-sm"
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="p-2 text-muted-foreground cursor-pointer shrink-0"
+                  aria-label="Clear search"
+                  onClick={() => setSearch("")}
+                >
+                  <X size={16} />
+                </button>
+              )}
+              <Button type="submit" size="sm" className="shrink-0">
+                Search
+              </Button>
+            </form>
+          ) : (
+            <>
+              <Brand />
+              <form
+                className="searchbox"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  router.push(shopHref({ q: search }));
+                }}
+              >
+                <button type="submit" className="searchbox-icon" aria-label="Submit search">
+                  <Search size={15} />
+                </button>
+                <input
+                  aria-label="Search products"
+                  placeholder="Search groceries..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </form>
+              <div className="header-actions">
+                <button
+                  type="button"
+                  className="header-action md:hidden cursor-pointer"
+                  aria-label="Search products"
+                  onClick={() => {
+                    setNotificationsOpen(false);
+                    setAccountOpen(false);
+                    setMobileSearchOpen(true);
+                  }}
+                >
+                  <Search size={21} />
+                </button>
             <div className="relative">
               <button
                 type="button"
@@ -300,9 +356,18 @@ export function Header() {
               )}
             </div>
           </div>
+            </>
+          )}
         </div>
       </header>
       <div className="site-header-spacer" aria-hidden="true" />
+      {mobileSearchOpen && (
+        <div
+          className="fixed inset-0 top-[60px] z-30 bg-foreground/25 backdrop-blur-[1px] md:hidden"
+          onClick={() => setMobileSearchOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
         <SheetContent side="right" className="flex flex-col w-full sm:max-w-md p-0 gap-0">
           <SheetHeader className="px-6 py-5 border-b border-border text-left">
@@ -475,11 +540,16 @@ export function Footer() {
 
 export function MobileNav() {
   const pathname = usePathname() ?? "/";
+
   return (
     <nav className="mobile-nav">
       <Link href="/" className={pathname === "/" ? "active" : ""}>
         <Home />
         Home
+      </Link>
+      <Link href="/categories" className={pathname === "/categories" ? "active" : ""}>
+        <Layers />
+        Category
       </Link>
       <Link href="/shop" className={pathname === "/shop" ? "active" : ""}>
         <Grid2X2 />

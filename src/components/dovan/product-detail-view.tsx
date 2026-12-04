@@ -73,10 +73,6 @@ export function ProductDetailView({ id }: { id: string }) {
           </div>
         </div>
         <div className="detail-copy">
-          <span className="status">
-            <Leaf size={12} />
-            Fresh & thoughtfully selected
-          </span>
           <h1>{p.name}</h1>
           <div className="flex gap-2 items-center text-xs">
             <Star size={14} className="text-warning fill-warning" />

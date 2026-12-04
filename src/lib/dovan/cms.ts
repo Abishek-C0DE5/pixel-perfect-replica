@@ -29,7 +29,7 @@ export type CmsPage = {
 export const initialHeroSlides: HeroSlide[] = [
   {
     id: "slide-1",
-    eyebrow: "FRESH PICKS. EVERY DAY.",
+    eyebrow: "",
     titleLine1: "Fresh finds.",
     titleLine2: "Everyday",
     highlight: "goodness.",

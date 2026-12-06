@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resolveBannerImage } from "@/components/dovan/images";
 import type { HeroSlide } from "@/lib/dovan/cms";
 
 export function HeroCarousel({
   slides,
-  activeIndex = 0,
+  activeIndex,
   onSlideChange,
+  autoPlay = true,
   className = "",
 }: {
   slides: HeroSlide[];
@@ -18,54 +20,119 @@ export function HeroCarousel({
   autoPlay?: boolean;
   className?: string;
 }) {
+  const [internalIndex, setInternalIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
   const count = slides.length;
+  const current = count === 0 ? 0 : Math.min(Math.max(activeIndex ?? internalIndex, 0), count - 1);
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (count === 0) return;
+      const normalized = ((next % count) + count) % count;
+      if (onSlideChange) onSlideChange(normalized);
+      else setInternalIndex(normalized);
+    },
+    [count, onSlideChange],
+  );
+
+  useEffect(() => {
+    if (!autoPlay || paused || count <= 1) return;
+    const timer = window.setInterval(() => {
+      goTo(current + 1);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [autoPlay, paused, count, current, goTo]);
+
   if (count === 0) return null;
 
-  const current = Math.min(Math.max(activeIndex, 0), count - 1);
-  const slide = slides[current];
-  if (!slide) return null;
-
   return (
-    <section className={`hero ${className}`.trim()} aria-label="Featured banner">
-      <div className="hero-slide">
-        <img
-          src={resolveBannerImage(slide.image)}
-          alt={`${slide.titleLine1} ${slide.titleLine2} ${slide.highlight}`}
-          width={1536}
-          height={768}
-          fetchPriority="high"
-        />
-        <div className="hero-copy">
-          <h1>
-            {slide.titleLine1}
-            {(slide.titleLine2 || slide.highlight) && <br />}
-            {slide.titleLine2} {slide.highlight && <span>{slide.highlight}</span>}
-          </h1>
-          {slide.description && <p>{slide.description}</p>}
-          {slide.ctaLabel && (
-            <Button asChild className="h-10 px-6 text-xs">
-              <Link href={slide.ctaHref || "/shop"}>
-                {slide.ctaLabel}
-                <ArrowRight size={15} />
-              </Link>
-            </Button>
-          )}
-        </div>
+    <section
+      className={`hero ${className}`.trim()}
+      aria-roledescription="carousel"
+      aria-label="Featured banners"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null) return;
+        const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(delta) > 40) {
+          goTo(delta < 0 ? current + 1 : current - 1);
+        }
+      }}
+    >
+      <div className="hero-track" style={{ transform: `translateX(-${current * 100}%)` }}>
+        {slides.map((slide, idx) => (
+          <div className="hero-slide" key={slide.id} aria-hidden={idx !== current}>
+            <img
+              src={resolveBannerImage(slide.image)}
+              alt={`${slide.titleLine1} ${slide.titleLine2} ${slide.highlight}`}
+              width={1536}
+              height={768}
+              fetchPriority={idx === 0 ? "high" : "auto"}
+            />
+            <div className="hero-copy">
+              <h1>
+                {slide.titleLine1}
+                {(slide.titleLine2 || slide.highlight) && <br />}
+                {slide.titleLine2} {slide.highlight && <span>{slide.highlight}</span>}
+              </h1>
+              {slide.description && <p>{slide.description}</p>}
+              {slide.ctaLabel && (
+                <Button asChild className="h-10 px-6 text-xs">
+                  <Link href={slide.ctaHref || "/shop"}>
+                    {slide.ctaLabel}
+                    <ArrowRight size={15} />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
 
-      {onSlideChange && count > 1 && (
-        <div className="hero-footer">
-          {slides.map((item, idx) => (
-            <button
-              key={item.id}
+      {count > 1 && (
+        <>
+          <div className="hero-footer">
+            {slides.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`hero-dot ${idx === current ? "active" : ""}`}
+                aria-label={`Select slide ${idx + 1}`}
+                aria-current={idx === current ? "true" : undefined}
+                onClick={() => goTo(idx)}
+              />
+            ))}
+          </div>
+          <div className="hero-controls">
+            <Button
               type="button"
-              className={`hero-dot ${idx === current ? "active" : ""}`}
-              aria-label={`Select slide ${idx + 1}`}
-              aria-current={idx === current ? "true" : undefined}
-              onClick={() => onSlideChange(idx)}
-            />
-          ))}
-        </div>
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 rounded-full bg-background/90 backdrop-blur-xs"
+              aria-label="Previous slide"
+              onClick={() => goTo(current - 1)}
+            >
+              <ChevronLeft size={15} />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 rounded-full bg-background/90 backdrop-blur-xs"
+              aria-label="Next slide"
+              onClick={() => goTo(current + 1)}
+            >
+              <ChevronRight size={15} />
+            </Button>
+          </div>
+        </>
       )}
     </section>
   );

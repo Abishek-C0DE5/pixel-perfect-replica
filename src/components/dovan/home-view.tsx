@@ -25,7 +25,7 @@ export function HomeView() {
 
   return (
     <>
-      <HeroCarousel slides={activeSlides.slice(0, 1)} />
+      <HeroCarousel slides={activeSlides} />
       <main className="container-dovan">
         <section className="category-section">
           <SectionHeading title="Shop by category" />
@@ -35,13 +35,7 @@ export function HomeView() {
               return (
                 <Link className="category-tile" key={cat} href={shopHref({ category: cat })}>
                   <div className="category-image">
-                    <img
-                      src={productImages[pic]}
-                      alt={cat}
-                      loading="lazy"
-                      width={90}
-                      height={90}
-                    />
+                    <img src={productImages[pic]} alt={cat} loading="lazy" width={90} height={90} />
                   </div>
                   {cat}
                 </Link>

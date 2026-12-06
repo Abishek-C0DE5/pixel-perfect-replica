@@ -1226,6 +1226,35 @@
   color: var(--muted-foreground);
   margin-bottom: 22px;
 }
+.support-split-shell {
+  --chat-panel-width: 380px;
+  --chat-panel-gap: 24px;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+.support-split-main {
+  flex: 1 1 0%;
+  min-width: 0;
+  transition: opacity 280ms ease;
+}
+.live-chat-column {
+  flex-shrink: 0;
+  overflow: hidden;
+  margin: 18px 0 0;
+  height: calc(100vh - 104px);
+  border-left: 1px solid var(--border);
+  padding-left: 24px;
+}
+.live-chat-surface {
+  width: calc(var(--chat-panel-width, 380px) - 24px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  overflow: hidden;
+}
 .account-layout {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -1334,6 +1363,14 @@
   background: oklch(0.46 0.015 160);
   color: oklch(1 0 0);
 }
+.account-layout .status:not(.pending):not(.rejected):not(.inactive) {
+  background: var(--secondary);
+  color: var(--primary);
+}
+.account-layout .status.pending {
+  background: oklch(0.95 0.045 80);
+  color: oklch(0.48 0.13 68);
+}
 .record-card {
   border: 1px solid var(--border);
   padding: 22px;
@@ -1345,7 +1382,7 @@
 }
 .dashboard {
   min-height: 100vh;
-  background: var(--muted);
+  background: #ffffff;
 }
 .sidebar {
   width: 235px;
@@ -1893,6 +1930,14 @@
   .account-layout .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .support-split-shell {
+    --chat-panel-width: 320px;
+    --chat-panel-gap: 18px;
+  }
+  .support-split-shell.is-chat-open .account-layout {
+    grid-template-columns: 185px 1fr;
+    gap: 20px;
+  }
 }
 @media (max-width: 767px) {
   .container-dovan {
@@ -2219,12 +2264,37 @@
     grid-template-columns: 1fr;
     gap: 15px;
   }
+  .support-split-shell {
+    --chat-panel-width: 100%;
+    --chat-panel-gap: 0px;
+  }
+  .support-split-shell.is-chat-open .support-split-main {
+    flex: 0 0 0%;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .live-chat-column {
+    margin: 10px 0 16px;
+    height: calc(100dvh - 144px);
+    max-width: 100%;
+    border-left: none;
+    padding-left: 0;
+  }
+  .live-chat-surface {
+    width: 100%;
+  }
   .account-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     height: auto;
     margin: 12px 0 0;
     padding-bottom: 16px;
+  }
+  .support-split-main {
+    min-width: 0;
   }
   .account-layout > aside {
     position: static;

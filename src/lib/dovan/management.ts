@@ -23,13 +23,7 @@ export const adminSections = [
   "announcements",
   "audit-logs",
 ];
-export const sellerSections = [
-  "overview",
-  "products",
-  "pending-products",
-  "approved-products",
-  "rejected-products",
-];
+export const sellerSections = ["overview", "products"];
 export const titleOf = (s: string) =>
   s
     .split("-")

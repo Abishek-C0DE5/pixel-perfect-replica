@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Plus,
   Pencil,
@@ -206,6 +207,21 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
     </form>
   );
 }
+const STATUS_TABS = [
+  { value: "All statuses", label: "All products" },
+  { value: "Pending", label: "Pending" },
+  { value: "Approved", label: "Approved" },
+  { value: "Rejected", label: "Rejected" },
+] as const;
+
+function resolveInitialStatus(section: string, statusParam: string | null) {
+  const normalized = (statusParam ?? "").toLowerCase();
+  if (section === "pending-products" || normalized === "pending") return "Pending";
+  if (section === "approved-products" || normalized === "approved") return "Approved";
+  if (section === "rejected-products" || normalized === "rejected") return "Rejected";
+  return "All statuses";
+}
+
 export function ProductManagement({
   role,
   section,
@@ -214,24 +230,24 @@ export function ProductManagement({
   section: string;
 }) {
   const { products, setProducts } = useDemo();
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("All statuses");
+  const [status, setStatus] = useState(() => resolveInitialStatus(section, statusParam));
   const [editing, setEditing] = useState<Product | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
   const [page, setPage] = useState(1);
-  const showStatus =
-    section === "pending-products"
-      ? "Pending"
-      : section === "approved-products"
-        ? "Approved"
-        : section === "rejected-products"
-          ? "Rejected"
-          : status;
+
+  useEffect(() => {
+    setStatus(resolveInitialStatus(section, statusParam));
+    setPage(1);
+  }, [section, statusParam]);
+
   const filtered = products.filter(
     (p) =>
       p.name.toLowerCase().includes(q.toLowerCase()) &&
-      (showStatus === "All statuses" || p.status === showStatus),
+      (status === "All statuses" || p.status === status),
   );
   const rows = filtered.slice((page - 1) * 6, page * 6);
   const update = (id: string, value: string) => {
@@ -240,7 +256,33 @@ export function ProductManagement({
   };
   return (
     <>
-      <div className="data-panel">
+      <div className={role === "seller" ? "space-y-4" : "data-panel"}>
+        {role === "seller" && (
+          <div className="tabs !mt-0 !mb-5 overflow-x-auto" role="tablist" aria-label="Product approval status">
+            {STATUS_TABS.map((tab) => {
+              const count =
+                tab.value === "All statuses"
+                  ? products.length
+                  : products.filter((p) => p.status === tab.value).length;
+              const active = status === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={active ? "active shrink-0" : "shrink-0"}
+                  onClick={() => {
+                    setStatus(tab.value);
+                    setPage(1);
+                  }}
+                >
+                  {tab.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="table-tools">
           <input
             placeholder="Search products..."

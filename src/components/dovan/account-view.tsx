@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   UserRound,
   MapPin,
@@ -21,15 +21,25 @@ import {
   Eye,
   EyeOff,
   Lock,
+  MessageCircle,
   Pencil,
   RotateCcw,
   Trash2,
   Ticket,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ProductGrid, Empty, Modal, Status } from "@/components/dovan/shared";
 import { AddressModal } from "@/components/dovan/address-modal";
+import {
+  LiveChatContent,
+  NewTicketContent,
+  RightSupportPanel,
+  type ChatAttachment,
+  type ChatMessage,
+  type TicketDraft,
+} from "@/components/dovan/live-chat-drawer";
 import { productImages } from "@/components/dovan/images";
 import { useDemo, PROMO_OFFERS, type SavedAddress } from "@/lib/dovan/store";
 import { money, type DemoOrder } from "@/lib/dovan/catalog";
@@ -114,13 +124,84 @@ export function AccountView({ section }: { section: string }) {
       message: "Can I update my delivery time?",
     },
   ]);
-  const [ticketModal, setTicketModal] = useState(false);
+  const [activeSupportPanel, setActiveSupportPanel] = useState<"chat" | "ticket" | null>(null);
+  const [ticketDraft, setTicketDraft] = useState<TicketDraft>({
+    subject: "",
+    relatedOrder: "General question",
+    message: "",
+  });
+  const [chatTyping, setChatTyping] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: 1,
+      sender: "support",
+      text: "Hi! Welcome to our store. How can we help you today?",
+      time: "Just now",
+    },
+  ]);
+  const chatTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (chatTimerRef.current) window.clearTimeout(chatTimerRef.current);
+    };
+  }, []);
+
+  const sendChatMessage = (rawText: string, images?: ChatAttachment[]) => {
+    const text = rawText.trim();
+    if (!text && (!images || images.length === 0)) return;
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const userMsg: ChatMessage = {
+      id: Date.now(),
+      sender: "user",
+      text,
+      time: now,
+      ...(images && images.length > 0 ? { images } : {}),
+    };
+    setChatMessages((prev) => [...prev, userMsg]);
+    setChatTyping(true);
+
+    const lower = text.toLowerCase();
+    const latestOrder = orders[0];
+    let reply =
+      "Thanks for reaching out in this demo preview! You can also open a support ticket anytime for follow-up.";
+    if (images && images.length > 0 && !text) {
+      reply =
+        "Thanks for sharing the photo! Tell us a little more about what happened or include your order ID so we can help.";
+    } else if (lower.includes("order") || lower.includes("track")) {
+      reply = latestOrder
+        ? `Your latest demo order ${latestOrder.id} (${latestOrder.status}) is scheduled for ${latestOrder.address}. You can view full details in My orders.`
+        : "You can check all of your orders and delivery statuses under My orders.";
+    } else if (lower.includes("refund")) {
+      reply =
+        "Refunds for cancelled or adjusted demo orders are processed within 3-5 business days to your original payment method.";
+    } else if (lower.includes("deliver")) {
+      reply =
+        "You can select your preferred delivery window during checkout or view live status under My orders.";
+    }
+
+    if (chatTimerRef.current) window.clearTimeout(chatTimerRef.current);
+    chatTimerRef.current = window.setTimeout(() => {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: "support",
+          text: reply,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
+      setChatTyping(false);
+    }, 500);
+  };
   const [ticketDetail, setTicketDetail] = useState<(typeof tickets)[number] | null>(null);
   const [preference, setPreference] = useState({ email: true, sms: false, offers: true });
 
   return (
     <main className="container-dovan">
-      <div className="account-layout">
+      <div className={`support-split-shell ${activeSupportPanel ? "is-chat-open" : ""}`}>
+        <div className="support-split-main">
+          <div className="account-layout">
         <aside>
           <div className="account-sidebar-user flex gap-3.5 items-center pb-5 mb-4 border-b border-border">
             <span className="w-12 h-12 rounded-full bg-secondary text-primary grid place-items-center text-base font-bold shrink-0">
@@ -151,7 +232,7 @@ export function AccountView({ section }: { section: string }) {
                   href={`/account/${id}`}
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium shrink-0 transition-colors ${
                     active
-                      ? "bg-primary text-primary-foreground border-primary"
+                      ? "bg-secondary text-primary border-primary/25 font-semibold"
                       : "bg-background text-muted-foreground border-border hover:text-foreground"
                   }`}
                 >
@@ -203,7 +284,7 @@ export function AccountView({ section }: { section: string }) {
                         <h2 className="text-base md:text-xl font-bold text-foreground truncate">
                           {profile.name}
                         </h2>
-                        <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-primary text-primary-foreground text-[10.5px] font-semibold">
+                        <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-secondary text-primary text-[10.5px] font-semibold">
                           Member since Nov 2026
                         </span>
                       </div>
@@ -225,7 +306,7 @@ export function AccountView({ section }: { section: string }) {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 pb-6 md:pb-8 border-b border-border">
                   <Link
                     href="/account/orders"
-                    className="group block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:pr-6 sm:border-r sm:border-border"
+                    className="group block min-w-0 rounded-xl border border-border bg-white p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:pr-6 sm:border-r sm:border-border"
                   >
                     <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
                       <span className="truncate">Total orders</span>
@@ -241,7 +322,7 @@ export function AccountView({ section }: { section: string }) {
 
                   <Link
                     href="/account/favorites"
-                    className="group block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:pr-6 sm:border-r sm:border-border"
+                    className="group block min-w-0 rounded-xl border border-border bg-white p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:pr-6 sm:border-r sm:border-border"
                   >
                     <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
                       <span className="truncate">Favorites</span>
@@ -257,7 +338,7 @@ export function AccountView({ section }: { section: string }) {
 
                   <Link
                     href="/account/rewards"
-                    className="group col-span-2 sm:col-span-1 block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                    className="group col-span-2 sm:col-span-1 block min-w-0 rounded-xl border border-border bg-white p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                   >
                     <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
                       <span className="truncate">Promotions &amp; offers</span>
@@ -511,9 +592,9 @@ export function AccountView({ section }: { section: string }) {
                                 setOrder(active ? null : o);
                               }
                             }}
-                            className={`group rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 cursor-pointer transition-all ${
+                            className={`group rounded-xl border bg-white p-5 flex flex-col justify-between gap-4 cursor-pointer transition-all ${
                               active
-                                ? "border-primary bg-secondary/20 ring-1 ring-primary/20"
+                                ? "border-primary bg-white ring-1 ring-primary/20"
                                 : "border-border hover:border-foreground/25 hover:shadow-sm"
                             }`}
                             key={o.id}
@@ -536,7 +617,7 @@ export function AccountView({ section }: { section: string }) {
                                 {resolvedItems.slice(0, 3).map(({ product: p }) => (
                                   <div
                                     key={p.id}
-                                    className="w-12 h-12 rounded-lg bg-muted/70 border border-border/60 p-1.5 flex items-center justify-center shrink-0"
+                                    className="w-12 h-12 rounded-lg bg-white border border-border/60 p-1.5 flex items-center justify-center shrink-0"
                                   >
                                     <img
                                       src={productImages[p.image]}
@@ -548,7 +629,7 @@ export function AccountView({ section }: { section: string }) {
                                   </div>
                                 ))}
                                 {extraCount > 0 && (
-                                  <span className="w-12 h-12 rounded-lg bg-muted/50 border border-dashed border-border text-xs font-semibold text-muted-foreground flex items-center justify-center shrink-0">
+                                  <span className="w-12 h-12 rounded-lg bg-white border border-dashed border-border text-xs font-semibold text-muted-foreground flex items-center justify-center shrink-0">
                                     +{extraCount}
                                   </span>
                                 )}
@@ -653,7 +734,7 @@ export function AccountView({ section }: { section: string }) {
                                   alt={p.name}
                                   width={44}
                                   height={44}
-                                  className="w-11 h-11 object-contain rounded bg-muted p-1 shrink-0"
+                                  className="w-11 h-11 object-contain rounded bg-white border border-border/60 p-1 shrink-0"
                                 />
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm font-semibold text-foreground truncate">
@@ -817,7 +898,7 @@ export function AccountView({ section }: { section: string }) {
                   </Button>
                 </div>
 
-                <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+                <div className="rounded-xl border border-border bg-white p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-bold text-foreground">Redeem an offer code</h3>
@@ -826,11 +907,11 @@ export function AccountView({ section }: { section: string }) {
                       </p>
                     </div>
                     {appliedPromo && (
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary text-primary text-xs font-semibold">
                         Active: {appliedPromo}
                         <button
                           type="button"
-                          className="text-primary-foreground/80 hover:text-primary-foreground cursor-pointer"
+                          className="text-primary/80 hover:text-primary cursor-pointer"
                           aria-label="Remove applied offer"
                           onClick={() => {
                             setAppliedPromo(null);
@@ -875,8 +956,8 @@ export function AccountView({ section }: { section: string }) {
                     return (
                       <div
                         key={offer.code}
-                        className={`rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 transition-colors ${
-                          isActive ? "border-primary bg-secondary/20" : "border-border"
+                        className={`rounded-xl border bg-white p-5 flex flex-col justify-between gap-4 transition-colors ${
+                          isActive ? "border-primary" : "border-border"
                         }`}
                       >
                         <div>
@@ -973,14 +1054,24 @@ export function AccountView({ section }: { section: string }) {
               </>
             ) : section === "support" ? (
               <>
-                <div className="flex justify-between items-center mb-6">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
                   <p className="text-sm text-muted-foreground">
                     A little help, whenever you need it.
                   </p>
-                  <Button onClick={() => setTicketModal(true)}>
-                    <Plus />
-                    New ticket
-                  </Button>
+                  <div className="flex items-center gap-2.5">
+                    <Button
+                      variant="outline"
+                      className="shadow-none"
+                      onClick={() => setActiveSupportPanel("chat")}
+                    >
+                      <MessageCircle />
+                      Live chat
+                    </Button>
+                    <Button onClick={() => setActiveSupportPanel("ticket")}>
+                      <Plus />
+                      New ticket
+                    </Button>
+                  </div>
                 </div>
                 {tickets.map((t) => (
                   <div
@@ -1314,6 +1405,61 @@ export function AccountView({ section }: { section: string }) {
             )}
           </div>
         </section>
+          </div>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {activeSupportPanel && (
+            <RightSupportPanel
+              ariaLabel={
+                activeSupportPanel === "chat" ? "Customer Support" : "Create Support Ticket"
+              }
+              onClose={() => setActiveSupportPanel(null)}
+            >
+              {activeSupportPanel === "chat" ? (
+                <LiveChatContent
+                  messages={chatMessages}
+                  typing={chatTyping}
+                  onClose={() => setActiveSupportPanel(null)}
+                  onSend={sendChatMessage}
+                />
+              ) : (
+                <NewTicketContent
+                  draft={ticketDraft}
+                  orders={orders}
+                  onChangeDraft={setTicketDraft}
+                  onClose={() => setActiveSupportPanel(null)}
+                  onSubmitTicket={(submitted) => {
+                    setTickets((prev) => [
+                      {
+                        id: `TK-${103 + prev.length}`,
+                        subject: submitted.subject,
+                        status: "Open",
+                        date: new Date().toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        }),
+                        message:
+                          submitted.relatedOrder && submitted.relatedOrder !== "General question"
+                            ? `[${submitted.relatedOrder}] ${submitted.message}`
+                            : submitted.message,
+                      },
+                      ...prev,
+                    ]);
+                    setTicketDraft({
+                      subject: "",
+                      relatedOrder: "General question",
+                      message: "",
+                    });
+                    setActiveSupportPanel(null);
+                    toast.success("Your support ticket has been created.");
+                  }}
+                />
+              )}
+            </RightSupportPanel>
+          )}
+        </AnimatePresence>
       </div>
 
       {addressModalOpen && (
@@ -1341,58 +1487,6 @@ export function AccountView({ section }: { section: string }) {
             setEditingAddress(null);
           }}
         />
-      )}
-
-      {ticketModal && (
-        <Modal title="How can we help?" close={() => setTicketModal(false)}>
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const d = new FormData(e.currentTarget);
-              setTickets([
-                {
-                  id: `TK-${103 + tickets.length}`,
-                  subject: String(d.get("subject")),
-                  status: "Open",
-                  date: "Nov 28, 2026",
-                  message: String(d.get("message")),
-                },
-                ...tickets,
-              ]);
-              setTicketModal(false);
-              toast.success("Your support ticket has been created.");
-            }}
-          >
-            <label className="form-field">
-              Subject
-              <input name="subject" required minLength={5} placeholder="A short description" />
-            </label>
-            <label className="form-field">
-              Related order (optional)
-              <select>
-                <option>General question</option>
-                {orders.map((o) => (
-                  <option key={o.id}>{o.id}</option>
-                ))}
-              </select>
-            </label>
-            <label className="form-field">
-              Message
-              <textarea
-                name="message"
-                required
-                minLength={10}
-                rows={4}
-                placeholder="Tell us a little more..."
-              />
-            </label>
-            <Button type="submit" className="w-full">
-              Send message
-              <ArrowRight />
-            </Button>
-          </form>
-        </Modal>
       )}
 
       {ticketDetail && (

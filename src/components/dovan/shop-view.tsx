@@ -4,6 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ProductGrid, Empty, shopHref, type ShopSearch } from "@/components/dovan/shared";
 import { useDemo } from "@/lib/dovan/store";
 import { categories, money } from "@/lib/dovan/catalog";
@@ -169,18 +176,31 @@ export function ShopView() {
               <SlidersHorizontal />
               Filters
             </Button>
-            <select
-              aria-label="Sort products"
-              className="max-w-44 text-xs"
-              value={sort}
-              onChange={(e) => update({ ...params, sort: e.target.value })}
-            >
-              <option value="featured">Sort: Featured</option>
-              <option value="low">Price: Low to high</option>
-              <option value="high">Price: High to low</option>
-              <option value="rating">Top rated</option>
-              <option value="new">Newest arrivals</option>
-            </select>
+            <Select value={sort} onValueChange={(nextSort) => update({ ...params, sort: nextSort })}>
+              <SelectTrigger
+                aria-label="Sort products"
+                className="h-9 w-[176px] rounded-lg bg-background text-xs font-medium"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end" className="rounded-xl">
+                <SelectItem value="featured" className="text-xs rounded-lg">
+                  Sort: Featured
+                </SelectItem>
+                <SelectItem value="low" className="text-xs rounded-lg">
+                  Price: Low to high
+                </SelectItem>
+                <SelectItem value="high" className="text-xs rounded-lg">
+                  Price: High to low
+                </SelectItem>
+                <SelectItem value="rating" className="text-xs rounded-lg">
+                  Top rated
+                </SelectItem>
+                <SelectItem value="new" className="text-xs rounded-lg">
+                  Newest arrivals
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           {pageProducts.length ? (
             <ProductGrid products={pageProducts} />

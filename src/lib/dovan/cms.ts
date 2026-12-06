@@ -38,7 +38,7 @@ export const initialHeroSlides: HeroSlide[] = [
     ctaLabel: "Shop fresh now",
     ctaHref: "/shop",
     badgeText: "Freshness you can count on.",
-    image: "fresh-market",
+    image: "hero-basket",
     status: "Published",
   },
   {

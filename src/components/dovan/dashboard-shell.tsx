@@ -90,11 +90,18 @@ export function DashboardShell({
         <nav className="sidebar-nav">
           {pages.map((page) => {
             const Icon = sectionIcons[page] ?? Package;
+            const activeSection =
+              role === "seller" &&
+              ["pending-products", "approved-products", "rejected-products", "add-product"].includes(
+                section,
+              )
+                ? "products"
+                : section;
             return (
               <Link
                 href={`/${role}/${page}`}
                 key={page}
-                className={page === section ? "active" : ""}
+                className={page === activeSection ? "active" : ""}
                 onClick={() => setOpen(false)}
               >
                 <Icon />

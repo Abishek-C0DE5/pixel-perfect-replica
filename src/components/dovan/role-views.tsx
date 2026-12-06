@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock3, Package, Plus, ShoppingBag, UsersRound, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -91,12 +92,26 @@ export function SellerDashboardView({ section }: { section: string }) {
   const approvedCount = products.filter((p) => p.status === "Approved").length;
   const pendingCount = products.filter((p) => p.status === "Pending").length;
   const lowStockCount = products.filter((p) => p.stock < 25).length;
+  const legacyProductSection =
+    section === "pending-products"
+      ? "pending"
+      : section === "approved-products"
+        ? "approved"
+        : section === "rejected-products"
+          ? "rejected"
+          : null;
+
+  useEffect(() => {
+    if (legacyProductSection) {
+      router.replace(`/seller/products?status=${legacyProductSection}`);
+    }
+  }, [legacyProductSection, router]);
 
   return (
     <DashboardShell role="seller" section={section}>
       <div className="dashboard-title">
         <div>
-          <h1>{titleOf(section)}</h1>
+          <h1>{titleOf(legacyProductSection ? "products" : section)}</h1>
           <p>Himalayan Organics · Manage fresh listings, pricing, and inventory.</p>
         </div>
         {section !== "add-product" && (

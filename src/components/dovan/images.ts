@@ -9,6 +9,7 @@ import broccoli from "@/assets/broccoli.jpg";
 import orange from "@/assets/orange.jpg";
 import beverages from "@/assets/beverages.jpg";
 import freshMarket from "@/assets/fresh-market.jpg";
+import heroBasket from "@/assets/hero-basket.jpg";
 
 type ImportedImage = string | { src: string };
 
@@ -30,6 +31,7 @@ export const productImages: Record<string, string> = {
 };
 
 export const heroBannerImages: Record<string, string> = {
+  "hero-basket": assetSrc(heroBasket),
   "fresh-market": assetSrc(freshMarket),
   ...productImages,
 };

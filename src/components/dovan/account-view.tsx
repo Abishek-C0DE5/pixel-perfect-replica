@@ -29,8 +29,9 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ProductGrid, Empty, Modal, Status } from "@/components/dovan/shared";
+import { AddressModal } from "@/components/dovan/address-modal";
 import { productImages } from "@/components/dovan/images";
-import { useDemo, PROMO_OFFERS } from "@/lib/dovan/store";
+import { useDemo, PROMO_OFFERS, type SavedAddress } from "@/lib/dovan/store";
 import { money, type DemoOrder } from "@/lib/dovan/catalog";
 
 export const accountPages = [
@@ -53,6 +54,8 @@ export function AccountView({ section }: { section: string }) {
     points,
     profile,
     setProfile,
+    addresses,
+    setAddresses,
     location,
     setLocation,
     add,
@@ -78,16 +81,8 @@ export function AccountView({ section }: { section: string }) {
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() ?? "")
       .join("") || "DV";
-  const [addresses, setAddresses] = useState([
-    {
-      id: 1,
-      label: "Home",
-      name: "Abishek Stha",
-      address: "House 24, Lazimpat Road, Kathmandu",
-      phone: "9841234567",
-    },
-  ]);
-  const [addressModal, setAddressModal] = useState(false);
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<SavedAddress | null>(null);
   const [order, setOrder] = useState<DemoOrder | null>(null);
   const [tab, setTab] = useState("All orders");
   const [notifications, setNotifications] = useState([
@@ -395,32 +390,63 @@ export function AccountView({ section }: { section: string }) {
               <>
                 <div className="flex justify-between mb-5">
                   <p className="text-xs text-muted-foreground">Your favorite delivery spots.</p>
-                  <Button size="sm" onClick={() => setAddressModal(true)}>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setEditingAddress(null);
+                      setAddressModalOpen(true);
+                    }}
+                  >
                     <Plus />
                     Add address
                   </Button>
                 </div>
-                {addresses.map((a) => (
+                {addresses.map((a, idx) => (
                   <div key={a.id} className="record-card">
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-3">
                           <MapPin size={17} className="text-primary" />
                           <h3>{a.label}</h3>
-                          {a.id === 1 && <span className="status">Default</span>}
+                          {idx === 0 && <span className="status">Default</span>}
                         </div>
                         <p className="text-sm mt-4">{a.name}</p>
                         <p className="text-xs text-muted-foreground mt-2">{a.address}</p>
                         <p className="text-xs text-muted-foreground mt-2">{a.phone}</p>
+                        {idx !== 0 && (
+                          <button
+                            type="button"
+                            className="text-xs font-semibold text-primary mt-3"
+                            onClick={() => {
+                              setAddresses((old) => [a, ...old.filter((x) => x.id !== a.id)]);
+                              toast.success(`${a.label} set as default.`);
+                            }}
+                          >
+                            Set as default
+                          </button>
+                        )}
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Remove address"
-                        onClick={() => setAddresses(addresses.filter((x) => x.id !== a.id))}
-                      >
-                        <Trash2 />
-                      </Button>
+                      <div className="flex items-start gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Edit address"
+                          onClick={() => {
+                            setEditingAddress(a);
+                            setAddressModalOpen(true);
+                          }}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Remove address"
+                          onClick={() => setAddresses(addresses.filter((x) => x.id !== a.id))}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -1300,50 +1326,31 @@ export function AccountView({ section }: { section: string }) {
         </section>
       </div>
 
-      {addressModal && (
-        <Modal title="Add a delivery address" close={() => setAddressModal(false)}>
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const data = new FormData(e.currentTarget);
-              setAddresses([
-                ...addresses,
-                {
-                  id: Date.now(),
-                  label: String(data.get("label")),
-                  name: String(data.get("name")),
-                  address: String(data.get("address")),
-                  phone: String(data.get("phone")),
-                },
-              ]);
-              setAddressModal(false);
+      {addressModalOpen && (
+        <AddressModal
+          initialAddress={editingAddress}
+          defaultName={profile.name}
+          defaultPhone={profile.phone}
+          onClose={() => {
+            setAddressModalOpen(false);
+            setEditingAddress(null);
+          }}
+          onSave={(payload, existingId) => {
+            if (existingId !== undefined) {
+              setAddresses((prev) =>
+                prev.map((item) =>
+                  item.id === existingId ? { ...payload, id: existingId } : item,
+                ),
+              );
+              toast.success("Delivery address updated.");
+            } else {
+              setAddresses((prev) => [...prev, { ...payload, id: Date.now() }]);
               toast.success("Delivery address saved.");
-            }}
-          >
-            {[
-              ["label", "Address label", "Home or Work"],
-              ["name", "Full name", "Your full name"],
-              ["address", "Complete address", "Street, area, and city"],
-              ["phone", "Phone number", "10-digit number"],
-            ].map(([key, label, placeholder]) => (
-              <label className="form-field" key={key}>
-                {label}
-                <input
-                  required
-                  minLength={2}
-                  name={key}
-                  placeholder={placeholder}
-                  {...(key === "phone" ? { pattern: "[0-9]{10}" } : {})}
-                />
-              </label>
-            ))}
-            <Button type="submit" className="w-full">
-              Save address
-              <Check />
-            </Button>
-          </form>
-        </Modal>
+            }
+            setAddressModalOpen(false);
+            setEditingAddress(null);
+          }}
+        />
       )}
 
       {ticketModal && (

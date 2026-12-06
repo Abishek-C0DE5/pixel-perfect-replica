@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   Bell,
   Check,
@@ -143,7 +142,9 @@ export function Modal({
 export function Header() {
   const { cart, products, profile, add } = useDemo();
   const [search, setSearch] = useState("");
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchContainerRef = useRef<HTMLFormElement>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState([
     {
@@ -164,144 +165,143 @@ export function Header() {
   const subtotal = cartTotal(cart, products);
   const delivery = subtotal >= 2000 || subtotal === 0 ? 0 : 100;
 
+  useEffect(() => {
+    if (!searchOpen) return;
+    const focusTimer = window.setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 60);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        searchInputRef.current?.blur();
+      }
+    };
+
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (target && !searchContainerRef.current?.contains(target)) {
+        setSearchOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+    };
+  }, [searchOpen]);
+
   return (
     <>
       <header className="site-header">
         <div className="container-dovan header-main">
-          {mobileSearchOpen ? (
+          <Brand />
+          <div className="header-actions ml-auto">
             <form
-              className="flex md:hidden items-center gap-2 w-full"
+              ref={searchContainerRef}
+              className={`header-search-expand${searchOpen ? " is-open" : ""}`}
               onSubmit={(e) => {
                 e.preventDefault();
-                setMobileSearchOpen(false);
+                if (!searchOpen) {
+                  setSearchOpen(true);
+                  return;
+                }
+                setSearchOpen(false);
                 router.push(shopHref({ q: search }));
               }}
             >
-              <button
-                type="button"
-                className="p-2 -ml-1 text-foreground cursor-pointer shrink-0"
-                aria-label="Close search"
-                onClick={() => setMobileSearchOpen(false)}
-              >
-                <ArrowLeft size={19} />
-              </button>
-              <input
-                autoFocus
-                aria-label="Search products"
-                placeholder="Search groceries..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 !py-2 text-sm"
-              />
-              {search && (
-                <button
-                  type="button"
-                  className="p-2 text-muted-foreground cursor-pointer shrink-0"
-                  aria-label="Clear search"
-                  onClick={() => setSearch("")}
-                >
-                  <X size={16} />
-                </button>
-              )}
-              <Button type="submit" size="sm" className="shrink-0">
-                Search
-              </Button>
-            </form>
-          ) : (
-            <>
-              <Brand />
-              <form
-                className="searchbox"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  router.push(shopHref({ q: search }));
-                }}
-              >
-                <button type="submit" className="searchbox-icon" aria-label="Submit search">
-                  <Search size={15} />
-                </button>
+              <div className="header-search-field" aria-hidden={!searchOpen}>
+                <Search size={15} className="header-search-leading" />
                 <input
+                  ref={searchInputRef}
                   aria-label="Search products"
                   placeholder="Search groceries..."
                   value={search}
+                  tabIndex={searchOpen ? 0 : -1}
                   onChange={(e) => setSearch(e.target.value)}
                 />
-              </form>
-              <div className="header-actions">
-                <button
-                  type="button"
-                  className="header-action mobile-search-trigger cursor-pointer"
-                  aria-label="Search products"
-                  onClick={() => {
-                    setNotificationsOpen(false);
-                    setMobileSearchOpen(true);
-                  }}
-                >
-                  <Search size={21} />
-                </button>
-                <div className="relative">
-                  <button
-                    type="button"
-                    className="header-action cursor-pointer"
-                    aria-label="Notifications"
-                    onClick={() => {
-                      setNotificationsOpen(!notificationsOpen);
-                    }}
-                  >
-                    <span className="relative inline-flex shrink-0">
-                      <Bell size={21} />
-                      {unreadNotifications.length > 0 && (
-                        <b className="counter">{unreadNotifications.length}</b>
-                      )}
-                    </span>
-                  </button>
-                  {notificationsOpen && (
-                    <div className="absolute right-0 top-10 z-50 w-64 border border-border bg-background p-3 rounded-md shadow-sm">
-                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
-                        <strong className="text-xs">Notifications</strong>
-                        {unreadNotifications.length > 0 && (
-                          <button
-                            type="button"
-                            className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
-                            onClick={() => setUnreadNotifications([])}
-                          >
-                            Clear
-                          </button>
-                        )}
-                      </div>
-                      {unreadNotifications.length ? (
-                        <div className="space-y-1 mb-2">
-                          {unreadNotifications.map((item) => (
-                            <Link
-                              key={item.id}
-                              href="/account/notifications"
-                              className="block p-2 rounded hover:bg-muted"
-                              onClick={() => setNotificationsOpen(false)}
-                            >
-                              <p className="text-xs font-medium">{item.title}</p>
-                              <span className="text-[10px] text-muted-foreground">{item.time}</span>
-                            </Link>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-xs text-muted-foreground py-3 text-center">
-                          You&apos;re all caught up.
-                        </p>
-                      )}
-                      <Link
-                        href="/account/notifications"
-                        className="block text-center text-xs font-medium pt-2 border-t border-border hover:opacity-75"
-                        onClick={() => setNotificationsOpen(false)}
-                      >
-                        View all notifications
-                      </Link>
-                    </div>
+              </div>
+              <button
+                type="button"
+                className="header-action header-search-toggle cursor-pointer"
+                aria-label={searchOpen ? "Close search" : "Search products"}
+                aria-expanded={searchOpen}
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  setSearchOpen((prev) => !prev);
+                }}
+              >
+                {searchOpen ? <X size={18} /> : <Search size={21} />}
+              </button>
+            </form>
+            <div className="relative">
+              <button
+                type="button"
+                className="header-action cursor-pointer"
+                aria-label="Notifications"
+                onClick={() => {
+                  setNotificationsOpen(!notificationsOpen);
+                }}
+              >
+                <span className="relative inline-flex shrink-0">
+                  <Bell size={21} />
+                  {unreadNotifications.length > 0 && (
+                    <b className="counter">{unreadNotifications.length}</b>
                   )}
+                </span>
+              </button>
+              {notificationsOpen && (
+                <div className="absolute right-0 top-10 z-50 w-64 border border-border bg-background p-3 rounded-md shadow-sm">
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
+                    <strong className="text-xs">Notifications</strong>
+                    {unreadNotifications.length > 0 && (
+                      <button
+                        type="button"
+                        className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+                        onClick={() => setUnreadNotifications([])}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  {unreadNotifications.length ? (
+                    <div className="space-y-1 mb-2">
+                      {unreadNotifications.map((item) => (
+                        <Link
+                          key={item.id}
+                          href="/account/notifications"
+                          className="block p-2 rounded hover:bg-muted"
+                          onClick={() => setNotificationsOpen(false)}
+                        >
+                          <p className="text-xs font-medium">{item.title}</p>
+                          <span className="text-[10px] text-muted-foreground">{item.time}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground py-3 text-center">
+                      You&apos;re all caught up.
+                    </p>
+                  )}
+                  <Link
+                    href="/account/notifications"
+                    className="block text-center text-xs font-medium pt-2 border-t border-border hover:opacity-75"
+                    onClick={() => setNotificationsOpen(false)}
+                  >
+                    View all notifications
+                  </Link>
                 </div>
-                <button
-                  type="button"
-                  className="header-action cursor-pointer"
-                  aria-label="Shopping cart"
+              )}
+            </div>
+            <button
+              type="button"
+              className="header-action cursor-pointer"
+              aria-label="Shopping cart"
                   onClick={() => {
                     setNotificationsOpen(false);
                     setCartOpen(true);
@@ -327,18 +327,9 @@ export function Header() {
                   </span>
                 </Link>
               </div>
-            </>
-          )}
-        </div>
+          </div>
       </header>
       <div className="site-header-spacer" aria-hidden="true" />
-      {mobileSearchOpen && (
-        <div
-          className="fixed inset-0 top-[60px] z-30 bg-foreground/25 backdrop-blur-[1px] md:hidden"
-          onClick={() => setMobileSearchOpen(false)}
-          aria-hidden="true"
-        />
-      )}
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
         <SheetContent side="right" className="flex flex-col w-full sm:max-w-md p-0 gap-0">
           <SheetHeader className="px-6 py-5 border-b border-border text-left">
@@ -603,9 +594,18 @@ export function ProductCard({ product: p }: { product: Product }) {
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
+export function ProductGrid({
+  products,
+  animateKey,
+}: {
+  products: Product[];
+  animateKey?: string;
+}) {
   return (
-    <div className="product-grid">
+    <div
+      key={animateKey}
+      className={`product-grid${animateKey !== undefined ? " is-animated" : ""}`}
+    >
       {products.map((p) => (
         <ProductCard product={p} key={p.id} />
       ))}

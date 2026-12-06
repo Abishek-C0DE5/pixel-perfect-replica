@@ -38,6 +38,7 @@ export function ShopView() {
   const [filters, setFilters] = useState(false);
   const [page, setPage] = useState(1);
   const sort = params.sort ?? "featured";
+  const filterKey = `${q ?? ""}|${category ?? ""}|${deals ?? ""}|${sort}|${maxPrice}|${available}|${rated}|${page}`;
 
   const filtered = products
     .filter(
@@ -203,12 +204,14 @@ export function ShopView() {
             </Select>
           </div>
           {pageProducts.length ? (
-            <ProductGrid products={pageProducts} />
+            <ProductGrid products={pageProducts} animateKey={filterKey} />
           ) : (
-            <Empty
-              title="No fresh finds here yet"
-              text="Try another category or a wider price range."
-            />
+            <div key={`empty-${filterKey}`} className="product-grid-empty-enter">
+              <Empty
+                title="No fresh finds here yet"
+                text="Try another category or a wider price range."
+              />
+            </div>
           )}
           <div className="flex justify-end items-center mt-8 text-xs text-muted-foreground">
             <div className="flex gap-2">

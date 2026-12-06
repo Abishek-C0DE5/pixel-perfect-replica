@@ -255,10 +255,88 @@
   padding: 8px 12px 8px 9px;
   font-size: 12px;
 }
+.header-search-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.header-search-expand.is-open {
+  background: var(--muted);
+  border-color: var(--border);
+  padding: 0 4px 0 12px;
+}
+.header-search-expand.is-open:focus-within {
+  background: var(--background);
+  border-color: oklch(0.72 0.04 157);
+  box-shadow: 0 2px 10px oklch(0 0 0 / 0.05);
+}
+.header-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(8px);
+  transition:
+    width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.header-search-expand.is-open .header-search-field {
+  width: 240px;
+  max-width: min(240px, calc(100vw - 240px));
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+.header-search-leading {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  transition: color 200ms ease;
+}
+.header-search-expand.is-open:focus-within .header-search-leading {
+  color: var(--primary);
+}
+.header-search-field input,
+.header-search-field input:focus {
+  width: 100%;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 6px 4px 6px 0;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.header-search-toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
 .header-actions {
   display: flex;
   gap: 14px;
-  margin-left: 4px;
+  margin-left: auto;
   align-items: center;
 }
 .header-action {
@@ -1992,6 +2070,10 @@
     margin-left: auto;
     gap: 11px;
   }
+  .header-search-expand.is-open .header-search-field {
+    width: min(170px, calc(100vw - 188px));
+    max-width: min(170px, calc(100vw - 188px));
+  }
   .header-action {
     margin-inline: 2px;
   }
@@ -2568,7 +2650,41 @@
     gap: 10px;
   }
 }
+.product-grid.is-animated > .product-card {
+  animation: productCardReveal 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.product-grid.is-animated > .product-card:nth-child(2) { animation-delay: 22ms; }
+.product-grid.is-animated > .product-card:nth-child(3) { animation-delay: 44ms; }
+.product-grid.is-animated > .product-card:nth-child(4) { animation-delay: 66ms; }
+.product-grid.is-animated > .product-card:nth-child(5) { animation-delay: 88ms; }
+.product-grid.is-animated > .product-card:nth-child(6) { animation-delay: 110ms; }
+.product-grid.is-animated > .product-card:nth-child(7) { animation-delay: 132ms; }
+.product-grid.is-animated > .product-card:nth-child(8) { animation-delay: 154ms; }
+.product-grid.is-animated > .product-card:nth-child(9) { animation-delay: 176ms; }
+.product-grid.is-animated > .product-card:nth-child(10) { animation-delay: 198ms; }
+.product-grid.is-animated > .product-card:nth-child(11) { animation-delay: 220ms; }
+.product-grid.is-animated > .product-card:nth-child(n + 12) { animation-delay: 242ms; }
+.product-grid-empty-enter {
+  animation: productCardReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes productCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .product-grid.is-animated > .product-card,
+  .product-grid-empty-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
   * {
     scroll-behavior: auto !important;
     transition: none !important;

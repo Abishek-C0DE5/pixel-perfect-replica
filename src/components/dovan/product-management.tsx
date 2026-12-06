@@ -208,9 +208,9 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
   );
 }
 const STATUS_TABS = [
-  { value: "All statuses", label: "All products" },
-  { value: "Pending", label: "Pending" },
+  { value: "All statuses", label: "All" },
   { value: "Approved", label: "Approved" },
+  { value: "Pending", label: "Pending" },
   { value: "Rejected", label: "Rejected" },
 ] as const;
 
@@ -256,78 +256,101 @@ export function ProductManagement({
   };
   return (
     <>
-      <div className={role === "seller" ? "space-y-4" : "data-panel"}>
-        {role === "seller" && (
-          <div className="tabs !mt-0 !mb-5 overflow-x-auto" role="tablist" aria-label="Product approval status">
-            {STATUS_TABS.map((tab) => {
-              const count =
-                tab.value === "All statuses"
-                  ? products.length
-                  : products.filter((p) => p.status === tab.value).length;
-              const active = status === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={active ? "active shrink-0" : "shrink-0"}
-                  onClick={() => {
-                    setStatus(tab.value);
-                    setPage(1);
-                  }}
-                >
-                  {tab.label} ({count})
-                </button>
-              );
-            })}
+      <div className={role === "seller" ? "space-y-3" : "data-panel"}>
+        {role === "seller" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="tabs !m-0 !border-b-0 overflow-x-auto"
+              role="tablist"
+              aria-label="Product approval status"
+            >
+              {STATUS_TABS.map((tab) => {
+                const count =
+                  tab.value === "All statuses"
+                    ? products.length
+                    : products.filter((p) => p.status === tab.value).length;
+                const active = status === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={active ? "active shrink-0" : "shrink-0"}
+                    onClick={() => {
+                      setStatus(tab.value);
+                      setPage(1);
+                    }}
+                  >
+                    {tab.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-3">
+              <input
+                className="h-10 w-[220px]"
+                placeholder="Search products..."
+                aria-label="Search management products"
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setPage(1);
+                }}
+              />
+              <Button className="h-10 shrink-0" onClick={() => setAdding(true)}>
+                <Plus />
+                Add product
+              </Button>
+            </div>
           </div>
-        )}
-        <div className="table-tools">
-          <input
-            placeholder="Search products..."
-            aria-label="Search management products"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(1);
-            }}
-          />
-          <div className="flex items-center gap-3">
-            <Select
-              value={status}
-              onValueChange={(value) => {
-                setStatus(value);
+        ) : (
+          <div className="table-tools">
+            <input
+              placeholder="Search products..."
+              aria-label="Search management products"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
                 setPage(1);
               }}
-            >
-              <SelectTrigger
-                aria-label="Product status filter"
-                className="h-10 w-[160px] bg-background text-xs"
+            />
+            <div className="flex items-center gap-3">
+              <Select
+                value={status}
+                onValueChange={(value) => {
+                  setStatus(value);
+                  setPage(1);
+                }}
               >
-                <SelectValue placeholder="All statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All statuses" className="text-xs">
-                  All statuses
-                </SelectItem>
-                <SelectItem value="Approved" className="text-xs">
-                  Approved
-                </SelectItem>
-                <SelectItem value="Pending" className="text-xs">
-                  Pending
-                </SelectItem>
-                <SelectItem value="Rejected" className="text-xs">
-                  Rejected
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Button className="h-10" onClick={() => setAdding(true)}>
-              <Plus />
-              Add product
-            </Button>
+                <SelectTrigger
+                  aria-label="Product status filter"
+                  className="h-10 w-[160px] bg-background text-xs"
+                >
+                  <SelectValue placeholder="All statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All statuses" className="text-xs">
+                    All statuses
+                  </SelectItem>
+                  <SelectItem value="Approved" className="text-xs">
+                    Approved
+                  </SelectItem>
+                  <SelectItem value="Pending" className="text-xs">
+                    Pending
+                  </SelectItem>
+                  <SelectItem value="Rejected" className="text-xs">
+                    Rejected
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Button className="h-10" onClick={() => setAdding(true)}>
+                <Plus />
+                Add product
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
         <div className="table-wrap">
           <table className="data-table">
             <thead>
@@ -354,7 +377,7 @@ export function ProductManagement({
                       </div>
                     </div>
                   </td>
-                  <td className="text-muted-foreground text-[11px]">{p.category}</td>
+                  <td className="text-foreground text-[11px]">{p.category}</td>
                   <td className="font-semibold">{money(p.price)}</td>
                   <td>
                     <span className={p.stock < 20 ? "text-warning" : ""}>{p.stock} units</span>

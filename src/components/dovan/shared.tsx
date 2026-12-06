@@ -687,7 +687,6 @@ export function Status({ value }: { value: string }) {
     <span
       className={`status ${["Pending", "Preparing", "Assigned", "In transit", "Open", "Pending review", "Draft"].includes(value) ? "pending" : ""} ${["Rejected", "Cancelled", "Offline"].includes(value) ? "rejected" : ""} ${value === "Inactive" ? "inactive" : ""}`}
     >
-      <span className="h-1 w-1 rounded-full bg-current" />
       {value}
     </span>
   );

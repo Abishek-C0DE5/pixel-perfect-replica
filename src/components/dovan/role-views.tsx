@@ -114,14 +114,6 @@ export function SellerDashboardView({ section }: { section: string }) {
           <h1>{titleOf(legacyProductSection ? "products" : section)}</h1>
           <p>Himalayan Organics · Manage fresh listings, pricing, and inventory.</p>
         </div>
-        {section !== "add-product" && (
-          <Button asChild size="sm">
-            <Link href="/seller/add-product">
-              <Plus />
-              Add product
-            </Link>
-          </Button>
-        )}
       </div>
 
       {section === "overview" ? (

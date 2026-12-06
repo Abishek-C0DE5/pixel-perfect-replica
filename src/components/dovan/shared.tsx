@@ -466,7 +466,7 @@ export function Footer() {
             <Link href="/shop">Shop all products</Link>
             <Link href={shopHref({ deals: true })}>Special deals</Link>
             <Link href={shopHref({ sort: "new" })}>New arrivals</Link>
-            <Link href="/account/rewards">Dovan rewards</Link>
+            <Link href="/account/rewards">Promotions &amp; offers</Link>
           </div>
           <div>
             <h4>Here to help</h4>

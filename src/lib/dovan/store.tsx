@@ -35,6 +35,97 @@ export type ProductQuestion = {
   answeredBy?: string;
 };
 
+export type PromoOffer = {
+  code: string;
+  badge: string;
+  title: string;
+  desc: string;
+  expiry: string;
+  type: "percent" | "flat" | "free-delivery" | "points";
+  value: number;
+  minSubtotal?: number;
+};
+
+export const PROMO_OFFERS: PromoOffer[] = [
+  {
+    code: "FRESH20",
+    badge: "20% OFF",
+    title: "Fresh produce savings",
+    desc: "20% off seasonal fruits & vegetables on orders above Rs. 1,000.",
+    expiry: "Valid until Dec 15, 2026",
+    type: "percent",
+    value: 20,
+    minSubtotal: 1000,
+  },
+  {
+    code: "WELCOME100",
+    badge: "Rs. 100 OFF",
+    title: "First basket bonus",
+    desc: "Flat Rs. 100 off your everyday grocery essentials.",
+    expiry: "Valid until Dec 31, 2026",
+    type: "flat",
+    value: 100,
+  },
+  {
+    code: "FREESHIP",
+    badge: "FREE DELIVERY",
+    title: "Free valley delivery",
+    desc: "Waive the delivery fee on your next Kathmandu Valley order.",
+    expiry: "Valid until Dec 20, 2026",
+    type: "free-delivery",
+    value: 0,
+  },
+  {
+    code: "WEEKEND15",
+    badge: "15% OFF",
+    title: "Weekend bakery & dairy",
+    desc: "15% off artisan sourdough, fresh milk, and farm eggs.",
+    expiry: "Weekends only",
+    type: "percent",
+    value: 15,
+  },
+  {
+    code: "BONUS200",
+    badge: "+200 PTS",
+    title: "Loyalty bonus points",
+    desc: "Claim 200 bonus points instantly to your Dovan balance.",
+    expiry: "One-time claim",
+    type: "points",
+    value: 200,
+  },
+];
+
+export function calculatePromoDiscount(
+  code: string | null,
+  subtotal: number,
+  baseDelivery: number,
+): { discount: number; delivery: number; offer: PromoOffer | null } {
+  if (!code || subtotal <= 0) return { discount: 0, delivery: baseDelivery, offer: null };
+  const offer = PROMO_OFFERS.find((o) => o.code === code.toUpperCase()) ?? null;
+  if (!offer) return { discount: 0, delivery: baseDelivery, offer: null };
+  if (offer.minSubtotal && subtotal < offer.minSubtotal) {
+    return { discount: 0, delivery: baseDelivery, offer };
+  }
+  if (offer.type === "percent") {
+    return {
+      discount: Math.round((subtotal * offer.value) / 100),
+      delivery: baseDelivery,
+      offer,
+    };
+  }
+  if (offer.type === "flat") {
+    return {
+      discount: Math.min(subtotal, offer.value),
+      delivery: baseDelivery,
+      offer,
+    };
+  }
+  if (offer.type === "free-delivery") {
+    return { discount: 0, delivery: 0, offer };
+  }
+  return { discount: 0, delivery: baseDelivery, offer };
+}
+
 const initialProfile: DemoProfile = {
   name: "Abishek Stha",
   email: "abishek.stha@example.com",
@@ -65,6 +156,10 @@ type Store = {
   setRole: (v: string) => void;
   points: number;
   setPoints: Dispatch<SetStateAction<number>>;
+  appliedPromo: string | null;
+  setAppliedPromo: Dispatch<SetStateAction<string | null>>;
+  claimedBonusCodes: string[];
+  applyPromo: (rawCode: string) => { ok: boolean; message: string };
 };
 
 const Context = createContext<Store | null>(null);
@@ -81,6 +176,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState("Kathmandu");
   const [role, setRole] = useState("Customer");
   const [points, setPoints] = useState(1250);
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
+  const [claimedBonusCodes, setClaimedBonusCodes] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -98,6 +195,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(v.productQuestions)) setProductQuestions(v.productQuestions);
         if (v.location) setLocation(v.location);
         if (typeof v.points === "number") setPoints(v.points);
+        if (typeof v.appliedPromo === "string") setAppliedPromo(v.appliedPromo);
+        if (Array.isArray(v.claimedBonusCodes)) setClaimedBonusCodes(v.claimedBonusCodes);
       }
     } catch {
       /* Invalid saved demo state is safely replaced. */
@@ -121,6 +220,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             productQuestions,
             location,
             points,
+            appliedPromo,
+            claimedBonusCodes,
           }),
         );
       } catch {
@@ -139,6 +240,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     productQuestions,
     location,
     points,
+    appliedPromo,
+    claimedBonusCodes,
   ]);
 
   const add = (id: string, amount = 1) => {
@@ -151,6 +254,27 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const favorite = (id: string) =>
     setFavorites((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
 
+  const applyPromo = (rawCode: string): { ok: boolean; message: string } => {
+    const normalized = rawCode.trim().toUpperCase();
+    if (!normalized) {
+      return { ok: false, message: "Please enter an offer code." };
+    }
+    const offer = PROMO_OFFERS.find((o) => o.code === normalized);
+    if (!offer) {
+      return { ok: false, message: `Offer code "${normalized}" is not valid.` };
+    }
+    if (offer.type === "points") {
+      if (claimedBonusCodes.includes(offer.code)) {
+        return { ok: false, message: `${offer.code} has already been claimed.` };
+      }
+      setPoints((p) => p + offer.value);
+      setClaimedBonusCodes((old) => [...old, offer.code]);
+      return { ok: true, message: `+${offer.value} bonus points added to your account!` };
+    }
+    setAppliedPromo(offer.code);
+    return { ok: true, message: `${offer.code} applied — ${offer.badge} on your next basket!` };
+  };
+
   return (
     <Context.Provider
       value={{
@@ -158,7 +282,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setProducts,
         cart,
         add,
-        clearCart: () => setCart({}),
+        clearCart: () => {
+          setCart({});
+          setAppliedPromo(null);
+        },
         favorites,
         favorite,
         orders,
@@ -177,6 +304,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setRole,
         points,
         setPoints,
+        appliedPromo,
+        setAppliedPromo,
+        claimedBonusCodes,
+        applyPromo,
       }}
     >
       {children}

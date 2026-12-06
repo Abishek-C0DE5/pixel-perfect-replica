@@ -1,17 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Trash2, ShieldCheck, ShoppingBag } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Trash2, ShieldCheck, ShoppingBag, Tag, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Quantity, Empty } from "@/components/dovan/shared";
 import { productImages } from "@/components/dovan/images";
-import { useDemo } from "@/lib/dovan/store";
+import { useDemo, calculatePromoDiscount } from "@/lib/dovan/store";
 import { money, cartTotal } from "@/lib/dovan/catalog";
 
 export function OrderSummary({ checkout = false }: { checkout?: boolean }) {
-  const { cart, products } = useDemo();
+  const { cart, products, appliedPromo, setAppliedPromo, applyPromo } = useDemo();
+  const [codeInput, setCodeInput] = useState("");
   const subtotal = cartTotal(cart, products);
-  const delivery = subtotal >= 2000 || subtotal === 0 ? 0 : 100;
+  const baseDelivery = subtotal >= 2000 || subtotal === 0 ? 0 : 100;
+  const { discount, delivery, offer } = calculatePromoDiscount(
+    appliedPromo,
+    subtotal,
+    baseDelivery,
+  );
+  const total = Math.max(0, subtotal - discount + delivery);
 
   return (
     <aside className="summary">
@@ -37,10 +46,67 @@ export function OrderSummary({ checkout = false }: { checkout?: boolean }) {
               <span className="text-xs">{money(p.price * (cart[p.id] ?? 0))}</span>
             </div>
           ))}
+      <div className="my-4 pt-3 border-t border-border">
+        {appliedPromo ? (
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <Tag size={13} />
+              {appliedPromo}
+              {offer?.minSubtotal && subtotal < offer.minSubtotal && (
+                <span className="font-normal text-primary-foreground/80">
+                  (min. {money(offer.minSubtotal)})
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              aria-label="Remove promo code"
+              className="text-primary-foreground/80 hover:text-primary-foreground cursor-pointer"
+              onClick={() => {
+                setAppliedPromo(null);
+                toast.info("Offer code removed.");
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        ) : (
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const res = applyPromo(codeInput);
+              if (res.ok) {
+                toast.success(res.message);
+                setCodeInput("");
+              } else {
+                toast.error(res.message);
+              }
+            }}
+          >
+            <input
+              aria-label="Offer code"
+              placeholder="Offer code"
+              value={codeInput}
+              onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+              className="flex-1 !py-2 text-xs uppercase tracking-wider"
+            />
+            <Button type="submit" variant="outline" size="sm" className="shrink-0">
+              Apply
+            </Button>
+          </form>
+        )}
+      </div>
       <div className="summary-row">
         <span className="text-muted-foreground">Subtotal</span>
         <span>{money(subtotal)}</span>
       </div>
+      {discount > 0 && (
+        <div className="summary-row text-primary">
+          <span>Discount ({appliedPromo})</span>
+          <span>-{money(discount)}</span>
+        </div>
+      )}
       <div className="summary-row">
         <span className="text-muted-foreground">Delivery</span>
         <span className={delivery === 0 ? "text-primary" : ""}>
@@ -49,7 +115,7 @@ export function OrderSummary({ checkout = false }: { checkout?: boolean }) {
       </div>
       <div className="summary-row border-t border-border pt-5 font-bold text-base">
         <span>Total</span>
-        <span>{money(subtotal + delivery)}</span>
+        <span>{money(total)}</span>
       </div>
       {!checkout && (
         <Button asChild className="w-full h-11 mt-3">

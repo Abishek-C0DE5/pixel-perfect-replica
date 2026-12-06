@@ -30,7 +30,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ProductGrid, Empty, Modal, Status } from "@/components/dovan/shared";
 import { productImages } from "@/components/dovan/images";
-import { useDemo } from "@/lib/dovan/store";
+import { useDemo, PROMO_OFFERS } from "@/lib/dovan/store";
 import { money, type DemoOrder } from "@/lib/dovan/catalog";
 
 export const accountPages = [
@@ -39,8 +39,7 @@ export const accountPages = [
   ["orders", "My orders", ShoppingBag],
   ["favorites", "Favorites", Heart],
   ["notifications", "Notifications", Bell],
-  ["rewards", "Dovan rewards", Gift],
-  ["rewards-shop", "Rewards shop", Ticket],
+  ["rewards", "Promotions & offers", Ticket],
   ["referrals", "Refer a friend", UsersRound],
   ["support", "Help & support", LifeBuoy],
   ["settings", "Settings", Settings],
@@ -52,13 +51,17 @@ export function AccountView({ section }: { section: string }) {
     favorites,
     orders,
     points,
-    setPoints,
     profile,
     setProfile,
     location,
     setLocation,
     add,
+    appliedPromo,
+    setAppliedPromo,
+    claimedBonusCodes,
+    applyPromo,
   } = useDemo();
+  const [promoInput, setPromoInput] = useState("");
   const [draftProfile, setDraftProfile] = useState(profile);
   const [draftLocation, setDraftLocation] = useState(location);
   const [editingProfile, setEditingProfile] = useState(false);
@@ -118,7 +121,6 @@ export function AccountView({ section }: { section: string }) {
   ]);
   const [ticketModal, setTicketModal] = useState(false);
   const [ticketDetail, setTicketDetail] = useState<(typeof tickets)[number] | null>(null);
-  const [redeemed, setRedeemed] = useState<string[]>([]);
   const [preference, setPreference] = useState({ email: true, sms: false, offers: true });
 
   return (
@@ -174,7 +176,7 @@ export function AccountView({ section }: { section: string }) {
             {section === "favorites"
               ? "A little collection of the things you love."
               : section === "rewards"
-                ? "Every fresh find brings a little more goodness."
+                ? "Exclusive promo codes, seasonal deals, and member offers."
                 : "Your everyday details, all in one place."}
           </p>
 
@@ -206,7 +208,7 @@ export function AccountView({ section }: { section: string }) {
                         <h2 className="text-base md:text-xl font-bold text-foreground truncate">
                           {profile.name}
                         </h2>
-                        <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-secondary text-primary text-[11px] font-semibold">
+                        <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-primary text-primary-foreground text-[10.5px] font-semibold">
                           Member since Nov 2026
                         </span>
                       </div>
@@ -263,7 +265,7 @@ export function AccountView({ section }: { section: string }) {
                     className="group col-span-2 sm:col-span-1 block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
                   >
                     <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
-                      <span className="truncate">Dovan rewards</span>
+                      <span className="truncate">Promotions &amp; offers</span>
                       <Gift size={15} className="text-primary shrink-0 sm:w-4 sm:h-4" />
                     </div>
                     <strong className="block text-xl sm:text-2xl font-bold text-foreground mt-2">
@@ -768,76 +770,142 @@ export function AccountView({ section }: { section: string }) {
                 ))}
               </>
             ) : section === "rewards" ? (
-              <>
-                <div className="bg-secondary p-6 sm:p-7 rounded-lg flex flex-col sm:flex-row justify-between gap-5 items-start sm:items-center">
+              <div className="space-y-6">
+                <div className="bg-secondary p-5 sm:p-7 rounded-xl flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center">
                   <div>
-                    <span className="text-xs text-primary font-semibold">YOUR DOVAN POINTS</span>
-                    <h2 className="text-4xl text-primary mt-3">{points.toLocaleString()}</h2>
-                    <p className="text-xs text-muted-foreground mt-3">
-                      A little reward for choosing everyday goodness.
-                    </p>
-                    <Button asChild className="mt-5">
-                      <Link href="/account/rewards-shop">
-                        Explore rewards
-                        <ArrowRight />
-                      </Link>
-                    </Button>
-                  </div>
-                  <Gift size={64} strokeWidth={1.2} className="text-primary" />
-                </div>
-                <h3 className="text-lg mt-8 mb-5">Your rewards activity</h3>
-                {[
-                  ["Welcome to Dovan", "+1,000 points", "Nov 20"],
-                  ["Fresh finds, first order", "+200 points", "Nov 24"],
-                  ["Order DV-10482", "+50 points", "Nov 27"],
-                ].map(([title, value, date]) => (
-                  <div
-                    className="flex justify-between border-b border-border py-5 text-xs"
-                    key={title}
-                  >
-                    <span>
-                      {title}
-                      <span className="text-muted-foreground block mt-2">{date}, 2026</span>
+                    <span className="text-[11px] text-primary font-semibold uppercase tracking-wide">
+                      Active member offers
                     </span>
-                    <strong className="text-primary">{value}</strong>
+                    <h2 className="text-xl sm:text-2xl font-bold text-foreground mt-1.5">
+                      Save more on your fresh basket
+                    </h2>
+                    <p className="text-xs text-muted-foreground mt-1.5 max-w-md leading-5">
+                      Paste a promo code below to activate a discount or claim bonus points.
+                    </p>
                   </div>
-                ))}
-              </>
-            ) : section === "rewards-shop" ? (
-              <>
-                <div className="status mb-5">Your balance: {points} points</div>
-                <div className="grid sm:grid-cols-3 gap-4">
-                  {[
-                    ["Free delivery", "250", "Save the delivery fee on your next order."],
-                    ["Rs. 100 off", "500", "A little treat for your next fresh basket."],
-                    ["Rs. 250 off", "1000", "More of the goodness you love."],
-                  ].map(([title, cost, desc]) => {
-                    const amount = Number(cost);
-                    const used = redeemed.includes(title ?? "");
-                    return (
-                      <div className="record-card" key={title}>
-                        <Gift size={30} className="text-primary mb-4" />
-                        <h3>{title}</h3>
-                        <p className="text-xs text-muted-foreground mt-3 leading-6">{desc}</p>
-                        <strong className="block mt-5 text-primary text-sm">{cost} points</strong>
-                        <Button
-                          className="w-full mt-5"
-                          variant="outline"
-                          disabled={used || points < amount}
+                  <Button asChild size="sm" className="shrink-0">
+                    <Link href="/shop?deals=true">
+                      Shop deals
+                      <ArrowRight size={14} />
+                    </Link>
+                  </Button>
+                </div>
+
+                <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-foreground">Redeem an offer code</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Enter or paste any promo code to apply it to your cart or claim a bonus.
+                      </p>
+                    </div>
+                    {appliedPromo && (
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+                        Active: {appliedPromo}
+                        <button
+                          type="button"
+                          className="text-primary-foreground/80 hover:text-primary-foreground cursor-pointer"
+                          aria-label="Remove applied offer"
                           onClick={() => {
-                            setPoints(points - amount);
-                            setRedeemed([...redeemed, title ?? ""]);
-                            toast.success(`${title} redeemed! Demo reward code: FRESH${amount}`);
+                            setAppliedPromo(null);
+                            toast.info("Offer code removed.");
                           }}
                         >
-                          {used ? "Redeemed" : "Redeem reward"}
-                          <Check />
-                        </Button>
+                          ×
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                  <form
+                    className="flex flex-col sm:flex-row gap-2.5"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const res = applyPromo(promoInput);
+                      if (res.ok) {
+                        toast.success(res.message);
+                        setPromoInput("");
+                      } else {
+                        toast.error(res.message);
+                      }
+                    }}
+                  >
+                    <input
+                      aria-label="Offer code"
+                      placeholder="Paste offer code (e.g. FRESH20, WELCOME100, BONUS200)"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                      className="flex-1 uppercase tracking-wider text-xs"
+                    />
+                    <Button type="submit" className="shrink-0 sm:px-6">
+                      Apply code
+                    </Button>
+                  </form>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {PROMO_OFFERS.map((offer) => {
+                    const isActive = appliedPromo === offer.code;
+                    const isClaimed = claimedBonusCodes.includes(offer.code);
+                    return (
+                      <div
+                        key={offer.code}
+                        className={`rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 transition-colors ${
+                          isActive ? "border-primary bg-secondary/20" : "border-border"
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="status">{offer.badge}</span>
+                            <span className="text-[11px] text-muted-foreground">
+                              {offer.expiry}
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-bold text-foreground mt-3">{offer.title}</h3>
+                          <p className="text-xs text-muted-foreground mt-1.5 leading-5">
+                            {offer.desc}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">
+                          <code className="px-2.5 py-1 rounded bg-muted text-xs font-bold tracking-wider text-foreground">
+                            {offer.code}
+                          </code>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(offer.code);
+                                  toast.success(`Promo code ${offer.code} copied.`);
+                                } catch {
+                                  toast.info(`Promo code: ${offer.code}`);
+                                }
+                              }}
+                            >
+                              <Copy size={13} />
+                              Copy
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isActive || isClaimed ? "secondary" : "default"}
+                              disabled={isActive || isClaimed}
+                              onClick={() => {
+                                const res = applyPromo(offer.code);
+                                if (res.ok) toast.success(res.message);
+                                else toast.error(res.message);
+                              }}
+                            >
+                              {isActive ? "Applied" : isClaimed ? "Claimed" : "Apply"}
+                            </Button>
+                          </div>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
-              </>
+              </div>
             ) : section === "referrals" ? (
               <>
                 <div className="bg-peach p-8 rounded-lg">

@@ -1066,7 +1066,7 @@ export function AccountView({ section }: { section: string }) {
                           ["Delivery city", location],
                         ].map(([label, value]) => (
                           <div key={label} className="flex justify-between gap-4 py-3.5">
-                            <dt className="text-muted-foreground font-medium">{label}</dt>
+                            <dt className="text-foreground font-bold">{label}</dt>
                             <dd className="font-semibold text-foreground text-right">{value}</dd>
                           </div>
                         ))}
@@ -1170,13 +1170,13 @@ export function AccountView({ section }: { section: string }) {
                     {!editingPassword ? (
                       <dl className="divide-y divide-border border-y border-border text-sm">
                         <div className="flex justify-between gap-4 py-3.5">
-                          <dt className="text-muted-foreground font-medium">Password</dt>
+                          <dt className="text-foreground font-bold">Password</dt>
                           <dd className="font-semibold text-foreground tracking-widest">
                             ••••••••••••
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4 py-3.5">
-                          <dt className="text-muted-foreground font-medium">Last updated</dt>
+                          <dt className="text-foreground font-bold">Last updated</dt>
                           <dd className="font-semibold text-foreground">{passwordUpdatedAt}</dd>
                         </div>
                       </dl>
@@ -1309,16 +1309,6 @@ export function AccountView({ section }: { section: string }) {
                       </label>
                     );
                   })}
-                  <label className="form-field mt-5">
-                    Preferred language
-                    <select onChange={(e) => toast.success(`Language set to ${e.target.value}`)}>
-                      <option>English</option>
-                      <option>नेपाली</option>
-                    </select>
-                  </label>
-                  <p className="text-xs text-muted-foreground mt-6">
-                    This is a demo account. No real personal data or authentication is used.
-                  </p>
                 </div>
               </div>
             )}

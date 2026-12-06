@@ -102,9 +102,6 @@ export function RoleSwitcher() {
         <SelectItem value="Customer" className="text-xs">
           Customer
         </SelectItem>
-        <SelectItem value="Admin" className="text-xs">
-          Admin
-        </SelectItem>
         <SelectItem value="Seller" className="text-xs">
           Seller
         </SelectItem>

@@ -275,6 +275,9 @@
 .header-action:focus-visible {
   outline: none;
 }
+.header-action.mobile-search-trigger {
+  display: none;
+}
 .counter {
   position: absolute;
   top: -6px;
@@ -1751,6 +1754,9 @@
   }
   .searchbox {
     display: none;
+  }
+  .header-action.mobile-search-trigger {
+    display: flex;
   }
   .header-actions {
     margin-left: auto;

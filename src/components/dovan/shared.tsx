@@ -240,7 +240,7 @@ export function Header() {
               <div className="header-actions">
                 <button
                   type="button"
-                  className="header-action md:hidden cursor-pointer"
+                  className="header-action mobile-search-trigger cursor-pointer"
                   aria-label="Search products"
                   onClick={() => {
                     setNotificationsOpen(false);

@@ -12,7 +12,7 @@ import { RecordManagement } from "./record-management";
 import { HeroBannerManager, PagesManager } from "./cms-management";
 import { useDemo } from "@/lib/dovan/store";
 import { money } from "@/lib/dovan/catalog";
-import { titleOf } from "@/lib/dovan/management";
+import { adminSectionMeta, titleOf } from "@/lib/dovan/management";
 
 export function AdminDashboardView({ section }: { section: string }) {
   const { products, orders } = useDemo();
@@ -20,20 +20,22 @@ export function AdminDashboardView({ section }: { section: string }) {
 
   return (
     <DashboardShell role="admin" section={section}>
-      <div className="dashboard-title">
-        <div>
-          <h1>{titleOf(section)}</h1>
-          <p>Storefront catalog, operations, and community management.</p>
+      {(section === "overview" || section === "home-banners") && (
+        <div className="admin-header-bar">
+          <div>
+            <h1>{titleOf(section)}</h1>
+            <p>{adminSectionMeta[section]?.description ?? "Storefront catalog, operations, and community management."}</p>
+          </div>
+          {section === "overview" && (
+            <Button asChild size="sm">
+              <Link href="/admin/products">
+                <Plus />
+                Manage catalog
+              </Link>
+            </Button>
+          )}
         </div>
-        {section === "overview" && (
-          <Button asChild size="sm">
-            <Link href="/admin/products">
-              <Plus />
-              Manage catalog
-            </Link>
-          </Button>
-        )}
-      </div>
+      )}
 
       {section === "overview" ? (
         <>
@@ -71,7 +73,7 @@ export function AdminDashboardView({ section }: { section: string }) {
               <CategoriesChart />
             </div>
           </div>
-          <RecordManagement section="orders" />
+          <RecordManagement section="orders" hideHeader />
         </>
       ) : section === "products" ? (
         <ProductManagement role="admin" section="products" />

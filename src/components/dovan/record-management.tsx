@@ -1,7 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Eye, Check, X, Trash2, ArrowRight, ArrowLeft, Send } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Eye,
+  Check,
+  X,
+  Trash2,
+  ArrowRight,
+  ArrowLeft,
+  Send,
+  Search,
+  Inbox,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -11,11 +23,112 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Modal, Status } from "./shared";
-import { records, titleOf, type DemoRecord } from "@/lib/dovan/management";
+import { adminSectionMeta, records, titleOf, type DemoRecord } from "@/lib/dovan/management";
 import { useDemo } from "@/lib/dovan/store";
 import { money } from "@/lib/dovan/catalog";
 import { toast } from "sonner";
-export function RecordManagement({ section }: { section: string }) {
+type SectionColumnConfig = {
+  id: string;
+  primary: string;
+  value: string;
+  status: string;
+  date: string;
+  addLabel?: string;
+};
+
+const SECTION_COLUMNS: Record<string, SectionColumnConfig> = {
+  categories: {
+    id: "ID",
+    primary: "CATEGORY",
+    value: "CATALOG",
+    status: "STATUS",
+    date: "UPDATED",
+    addLabel: "Add category",
+  },
+  "seller-approvals": {
+    id: "SUBMISSION",
+    primary: "SELLER & LISTING",
+    value: "PRICE",
+    status: "REVIEW STATUS",
+    date: "SUBMITTED",
+  },
+  orders: {
+    id: "ORDER",
+    primary: "CUSTOMER",
+    value: "AMOUNT",
+    status: "FULFILLMENT",
+    date: "DATE",
+  },
+  customers: {
+    id: "CUSTOMER ID",
+    primary: "CUSTOMER",
+    value: "ORDERS",
+    status: "STATUS",
+    date: "LAST ACTIVE",
+  },
+  promotions: {
+    id: "ID",
+    primary: "PROMOTION & CODE",
+    value: "REDEMPTIONS",
+    status: "STATUS",
+    date: "VALID UNTIL",
+    addLabel: "New promotion",
+  },
+  rewards: {
+    id: "ID",
+    primary: "REWARD & POINTS",
+    value: "REDEEMED",
+    status: "STATUS",
+    date: "UPDATED",
+    addLabel: "New reward",
+  },
+  "referral-transactions": {
+    id: "TXN ID",
+    primary: "REFERRAL PAIR",
+    value: "POINTS",
+    status: "STATUS",
+    date: "DATE",
+  },
+  "support-tickets": {
+    id: "TICKET",
+    primary: "ISSUE & CUSTOMER",
+    value: "PRIORITY",
+    status: "STATUS",
+    date: "CREATED",
+    addLabel: "New ticket",
+  },
+  notifications: {
+    id: "ID",
+    primary: "NOTIFICATION",
+    value: "RECIPIENTS",
+    status: "STATUS",
+    date: "DATE",
+    addLabel: "New notification",
+  },
+  announcements: {
+    id: "ID",
+    primary: "ANNOUNCEMENT",
+    value: "AUDIENCE",
+    status: "STATUS",
+    date: "SCHEDULED",
+    addLabel: "New announcement",
+  },
+  "audit-logs": {
+    id: "LOG ID",
+    primary: "ACTION & RESOURCE",
+    value: "CATEGORY",
+    status: "STATUS",
+    date: "TIMESTAMP",
+  },
+};
+
+export function RecordManagement({
+  section,
+  hideHeader = false,
+}: {
+  section: string;
+  hideHeader?: boolean;
+}) {
   const { orders, setOrders } = useDemo();
   const [all, setAll] = useState<Record<string, DemoRecord[]>>(records);
   const [q, setQ] = useState("");
@@ -26,19 +139,29 @@ export function RecordManagement({ section }: { section: string }) {
   const [detail, setDetail] = useState<DemoRecord | null>(null);
   const [deleteRecord, setDeleteRecord] = useState<DemoRecord | null>(null);
   const orderMode = section === "orders";
-  const rows: DemoRecord[] = orderMode
+  const cols = SECTION_COLUMNS[section] ?? {
+    id: "ID",
+    primary: "NAME / TITLE",
+    value: "DETAILS",
+    status: "STATUS",
+    date: "DATE",
+    addLabel: "Add new",
+  };
+  const canCreate = Boolean(cols.addLabel) && !["orders", "audit-logs", "referral-transactions", "customers", "seller-approvals"].includes(section);
+  const rows: (DemoRecord & { payment?: string })[] = orderMode
     ? orders.map((o) => ({
         id: o.id,
         name: "Abishek Stha",
         detail: `${o.items.length} items · ${o.address}`,
         value: money(o.total),
+        payment: o.payment,
         status: o.status,
         date: o.date,
       }))
     : (all[section] ?? []);
   const results = rows.filter(
     (r) =>
-      (r.name + " " + r.id + " " + r.detail).toLowerCase().includes(q.toLowerCase()) &&
+      (r.name + " " + r.id + " " + r.detail + " " + r.value).toLowerCase().includes(q.toLowerCase()) &&
       (filter === "All statuses" || r.status === filter),
   );
   const statuses = [...new Set(rows.map((r) => r.status))];
@@ -59,81 +182,148 @@ export function RecordManagement({ section }: { section: string }) {
     toast.success(`Demo record updated: ${status}.`);
   };
   const viewRows = results.slice((page - 1) * 7, page * 7);
+  const controls = (
+    <>
+      <div className="admin-toolbar-search !w-[220px] !flex-none">
+        <Search size={14} />
+        <input
+          placeholder={`Search ${titleOf(section).toLowerCase()}...`}
+          aria-label="Search records"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+        />
+      </div>
+      <Select
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(value);
+          setPage(1);
+        }}
+      >
+        <SelectTrigger
+          aria-label="Filter record status"
+          className="h-9 w-[145px] bg-background text-xs"
+        >
+          <SelectValue placeholder="All statuses" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="All statuses" className="text-xs">
+            All statuses
+          </SelectItem>
+          {statuses.map((s) => (
+            <SelectItem key={s} value={s} className="text-xs">
+              {s}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {canCreate && (
+        <Button size="sm" className="h-9 shrink-0" onClick={() => setAdding(true)}>
+          <Plus size={14} />
+          {cols.addLabel}
+        </Button>
+      )}
+    </>
+  );
+
   return (
     <>
-      <div className="data-panel">
-        <div className="table-tools mt-0">
-          <input
-            placeholder={`Search ${titleOf(section).toLowerCase()}...`}
-            aria-label="Search records"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(1);
-            }}
-          />
-          <div className="flex items-center gap-3">
-            <Select
-              value={filter}
-              onValueChange={(value) => {
-                setFilter(value);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger
-                aria-label="Filter record status"
-                className="h-10 w-[160px] bg-background text-xs"
+      <div className="admin-flat-section">
+        {hideHeader ? (
+          <div className="admin-toolbar">
+            <div className="admin-toolbar-search">
+              <Search size={14} />
+              <input
+                placeholder={`Search ${titleOf(section).toLowerCase()}...`}
+                aria-label="Search records"
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+            <div className="admin-toolbar-actions">
+              <Select
+                value={filter}
+                onValueChange={(value) => {
+                  setFilter(value);
+                  setPage(1);
+                }}
               >
-                <SelectValue placeholder="All statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All statuses" className="text-xs">
-                  All statuses
-                </SelectItem>
-                {statuses.map((s) => (
-                  <SelectItem key={s} value={s} className="text-xs">
-                    {s}
+                <SelectTrigger
+                  aria-label="Filter record status"
+                  className="h-9 w-[145px] bg-background text-xs"
+                >
+                  <SelectValue placeholder="All statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All statuses" className="text-xs">
+                    All statuses
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {!["orders", "audit-logs", "referral-transactions", "customers"].includes(section) && (
-              <Button className="h-10" onClick={() => setAdding(true)}>
-                <Plus />
-                {section === "notifications" ? "New notification" : "Add new"}
-              </Button>
-            )}
+                  {statuses.map((s) => (
+                    <SelectItem key={s} value={s} className="text-xs">
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {canCreate && (
+                <Button size="sm" className="h-9 shrink-0" onClick={() => setAdding(true)}>
+                  <Plus size={14} />
+                  {cols.addLabel}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="table-wrap">
-          <table className="data-table">
+        ) : (
+          <div className="admin-header-bar !mb-0">
+            <div>
+              <h1>{titleOf(section)}</h1>
+              <p>
+                {adminSectionMeta[section]?.description ??
+                  "Storefront catalog, operations, and community management."}
+              </p>
+            </div>
+            <div className="admin-header-controls">{controls}</div>
+          </div>
+        )}
+        <div className="admin-table-wrap">
+          <table className="admin-table">
             <thead>
               <tr>
-                <th>{orderMode ? "ORDER" : "ID"}</th>
-                <th>{orderMode ? "CUSTOMER" : "NAME / TITLE"}</th>
-                <th>{orderMode ? "TOTAL" : "DETAILS"}</th>
-                <th>STATUS</th>
-                <th>DATE</th>
-                <th>ACTIONS</th>
+                <th>{cols.id}</th>
+                <th>{cols.primary}</th>
+                {orderMode && <th>PAYMENT</th>}
+                <th>{cols.value}</th>
+                <th>{cols.status}</th>
+                <th>{cols.date}</th>
+                <th className="text-right">ACTIONS</th>
               </tr>
             </thead>
             <tbody>
               {viewRows.map((r) => (
                 <tr key={r.id}>
-                  <td className="font-medium">{r.id}</td>
+                  <td className="font-mono text-xs font-medium text-muted-foreground">{r.id}</td>
                   <td>
-                    <strong className="font-medium">{r.name}</strong>
-                    <p className="text-[10px] text-muted-foreground mt-2 max-w-64 truncate">
+                    <strong className="font-medium text-foreground">{r.name}</strong>
+                    <p className="text-[11px] text-muted-foreground mt-0.5 max-w-xs truncate">
                       {r.detail}
                     </p>
                   </td>
-                  <td>{r.value}</td>
+                  {orderMode && (
+                    <td className="text-xs text-muted-foreground">{r.payment ?? "Cash on delivery"}</td>
+                  )}
+                  <td className="font-medium">{r.value}</td>
                   <td>
                     <Status value={r.status} />
                   </td>
-                  <td className="text-muted-foreground text-[11px]">{r.date}</td>
+                  <td className="text-muted-foreground text-xs">{r.date}</td>
                   <td>
-                    <div className="flex gap-1">
+                    <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="icon"
@@ -150,7 +340,7 @@ export function RecordManagement({ section }: { section: string }) {
                             aria-label={`Approve ${r.id}`}
                             onClick={() => modify(r.id, "Approved")}
                           >
-                            <Check className="text-primary" />
+                            <Check className="text-primary" size={14} />
                           </Button>
                           <Button
                             variant="ghost"
@@ -158,10 +348,10 @@ export function RecordManagement({ section }: { section: string }) {
                             aria-label={`Reject ${r.id}`}
                             onClick={() => modify(r.id, "Rejected")}
                           >
-                            <X className="text-destructive" />
+                            <X className="text-destructive" size={14} />
                           </Button>
                         </>
-                      ) : section === "audit-logs" ? null : (
+                      ) : section === "audit-logs" || section === "referral-transactions" ? null : (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -188,12 +378,93 @@ export function RecordManagement({ section }: { section: string }) {
             </tbody>
           </table>
           {!results.length && (
-            <p className="text-center text-muted-foreground py-12 text-sm">
-              No records match your filters.
-            </p>
+            <div className="admin-empty">
+              <div className="admin-empty-icon">
+                <Inbox size={18} />
+              </div>
+              <h3>No {titleOf(section).toLowerCase()} found</h3>
+              <p>Try a different search query or reset your status filter.</p>
+              <div className="flex gap-2 mt-1">
+                {(q || filter !== "All statuses") && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setQ("");
+                      setFilter("All statuses");
+                      setPage(1);
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                )}
+                {canCreate && (
+                  <Button size="sm" onClick={() => setAdding(true)}>
+                    <Plus size={14} />
+                    {cols.addLabel}
+                  </Button>
+                )}
+              </div>
+            </div>
           )}
         </div>
-        <div className="flex justify-end mt-5 pt-4 border-t border-border text-[11px] text-muted-foreground">
+        <div className="admin-mobile-list">
+          {viewRows.map((r) => (
+            <div className="admin-mobile-row" key={`m-${r.id}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-mono text-muted-foreground">{r.id} · {r.date}</div>
+                  <div className="font-medium text-sm truncate mt-0.5">{r.name}</div>
+                  <div className="text-xs text-muted-foreground truncate">{r.detail}</div>
+                </div>
+                <Status value={r.status} />
+              </div>
+              <div className="flex items-center justify-between text-xs pt-1">
+                <span className="font-medium">
+                  {r.value}
+                  {orderMode && r.payment ? ` · ${r.payment}` : ""}
+                </span>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" aria-label={`View ${r.id}`} onClick={() => setDetail(r)}>
+                    <Eye size={14} />
+                  </Button>
+                  {section === "seller-approvals" && r.status === "Pending" ? (
+                    <>
+                      <Button variant="ghost" size="icon" aria-label={`Approve ${r.id}`} onClick={() => modify(r.id, "Approved")}>
+                        <Check className="text-primary" size={14} />
+                      </Button>
+                      <Button variant="ghost" size="icon" aria-label={`Reject ${r.id}`} onClick={() => modify(r.id, "Rejected")}>
+                        <X className="text-destructive" size={14} />
+                      </Button>
+                    </>
+                  ) : section === "audit-logs" || section === "referral-transactions" ? null : (
+                    <Button variant="ghost" size="icon" aria-label={`Edit ${r.id}`} onClick={() => setEditing(r)}>
+                      <Pencil size={14} />
+                    </Button>
+                  )}
+                  {!["orders", "audit-logs", "referral-transactions"].includes(section) && (
+                    <Button variant="ghost" size="icon" aria-label={`Delete ${r.id}`} onClick={() => setDeleteRecord(r)}>
+                      <Trash2 size={14} className="text-muted-foreground" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+          {!results.length && (
+            <div className="admin-empty">
+              <div className="admin-empty-icon">
+                <Inbox size={18} />
+              </div>
+              <h3>No {titleOf(section).toLowerCase()} found</h3>
+              <p>Try a different search query or reset your status filter.</p>
+            </div>
+          )}
+        </div>
+        <div className="admin-pagination">
+          <span>
+            Showing {results.length === 0 ? 0 : (page - 1) * 7 + 1}–{Math.min(page * 7, results.length)} of {results.length} records
+          </span>
           <div className="flex gap-2">
             <Button
               variant="outline"

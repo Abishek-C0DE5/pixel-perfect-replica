@@ -21,6 +21,7 @@ import { HeroCarousel } from "@/components/dovan/hero-carousel";
 import { heroBannerImages, resolveBannerImage } from "@/components/dovan/images";
 import { Modal, Status } from "@/components/dovan/shared";
 import { slugify, type CmsPage, type HeroSlide } from "@/lib/dovan/cms";
+import { adminSectionMeta } from "@/lib/dovan/management";
 import { useDemo } from "@/lib/dovan/store";
 
 const emptySlide: Omit<HeroSlide, "id"> = {
@@ -532,52 +533,56 @@ export function PagesManager() {
   };
 
   return (
-    <div className="data-panel space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs">
-          {(["All", "Published", "Draft"] as const).map((tab) => {
-            const count =
-              tab === "All" ? pages.length : pages.filter((p) => p.status === tab).length;
-            return (
-              <Button
-                key={tab}
-                size="sm"
-                variant={filter === tab ? "default" : "outline"}
-                onClick={() => setFilter(tab)}
-              >
-                {tab} ({count})
-              </Button>
-            );
-          })}
+    <div className="admin-flat-section">
+      <div className="admin-header-bar !mb-0">
+        <div>
+          <h1>Pages</h1>
+          <p>{adminSectionMeta["pages"]?.description}</p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-            />
+        <div className="admin-header-controls">
+          <div className="admin-toolbar-search !w-[220px] !flex-none">
+            <Search size={14} />
             <input
-              className="!pl-8 !py-1.5 h-9 text-xs w-56"
-              placeholder="Search pages..."
+              placeholder="Search pages or slugs..."
+              aria-label="Search CMS pages"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <Button size="sm" className="h-9" onClick={openCreate}>
+          <Button size="sm" className="h-9 shrink-0" onClick={openCreate}>
             <Plus size={14} />
             Add new page
           </Button>
         </div>
       </div>
+      <div className="tabs !m-0 !border-b-0 overflow-x-auto" role="tablist" aria-label="Page status">
+        {(["All", "Published", "Draft"] as const).map((tab) => {
+          const count =
+            tab === "All" ? pages.length : pages.filter((p) => p.status === tab).length;
+          const active = filter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={active ? "active shrink-0" : "shrink-0"}
+              onClick={() => setFilter(tab)}
+            >
+              {tab} ({count})
+            </button>
+          );
+        })}
+      </div>
 
-      <div className="table-wrap">
-        <table className="data-table">
+      <div className="admin-table-wrap">
+        <table className="admin-table">
           <thead>
             <tr>
-              <th>TITLE</th>
+              <th>PAGE</th>
               <th>URL SLUG</th>
               <th>TEMPLATE</th>
-              <th>STATUS</th>
+              <th>VISIBILITY</th>
               <th>UPDATED</th>
               <th className="text-right">ACTIONS</th>
             </tr>
@@ -587,12 +592,12 @@ export function PagesManager() {
               <tr key={page.id}>
                 <td className="whitespace-normal max-w-sm">
                   <strong className="block font-medium text-foreground">{page.title}</strong>
-                  <span className="block text-[11px] text-muted-foreground mt-1">
+                  <span className="block text-[11px] text-muted-foreground mt-0.5">
                     {page.excerpt}
                   </span>
                 </td>
                 <td className="font-mono text-[11px] text-muted-foreground">/pages/{page.slug}</td>
-                <td className="text-muted-foreground">{page.template}</td>
+                <td className="text-muted-foreground text-xs">{page.template}</td>
                 <td>
                   <button
                     type="button"
@@ -634,15 +639,88 @@ export function PagesManager() {
                 </td>
               </tr>
             ))}
-            {visible.length === 0 && (
-              <tr>
-                <td colSpan={6} className="text-center py-8 text-muted-foreground text-xs">
-                  No pages match your filter.
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
+        {visible.length === 0 && (
+          <div className="admin-empty">
+            <div className="admin-empty-icon">
+              <FileText size={18} />
+            </div>
+            <h3>No pages match your filter</h3>
+            <p>Adjust your search or create a new storefront page.</p>
+            <div className="flex gap-2 mt-1">
+              {(query || filter !== "All") && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("All");
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )}
+              <Button size="sm" onClick={openCreate}>
+                <Plus size={14} />
+                Add new page
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="admin-mobile-list">
+        {visible.map((page) => (
+          <div className="admin-mobile-row" key={`m-${page.id}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-medium text-sm">{page.title}</div>
+                <div className="font-mono text-[11px] text-muted-foreground">/pages/{page.slug}</div>
+              </div>
+              <button
+                type="button"
+                className="cursor-pointer shrink-0"
+                onClick={() => toggleStatus(page.id)}
+              >
+                <Status value={page.status} />
+              </button>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{page.template} · {page.updatedAt}</span>
+              <div className="flex items-center gap-1">
+                {page.status === "Published" && (
+                  <Button asChild variant="ghost" size="icon" aria-label={`View ${page.title}`}>
+                    <Link href={`/pages/${page.slug}`}>
+                      <ExternalLink size={14} />
+                    </Link>
+                  </Button>
+                )}
+                <Button variant="ghost" size="icon" aria-label={`Edit ${page.title}`} onClick={() => openEdit(page)}>
+                  <Pencil size={14} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive"
+                  aria-label={`Delete ${page.title}`}
+                  onClick={() => deletePage(page.id)}
+                >
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
+        {visible.length === 0 && (
+          <div className="admin-empty">
+            <div className="admin-empty-icon">
+              <FileText size={18} />
+            </div>
+            <h3>No pages match your filter</h3>
+            <p>Adjust your search or create a new storefront page.</p>
+          </div>
+        )}
       </div>
 
       {(creating || editing) && (
@@ -710,38 +788,41 @@ export function PagesManager() {
                 />
               </label>
             </div>
-            <label className="block space-y-1">
-              <span>Excerpt / subtitle</span>
-              <input
-                value={form.excerpt}
-                onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-                placeholder="Short summary shown under the page heading"
-              />
-            </label>
-            <label className="block space-y-1">
-              <span>Page content</span>
-              <textarea
-                rows={5}
-                value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
-                placeholder="Write your page content here. Separate paragraphs with a blank line."
-              />
-            </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="admin-form-section space-y-3">
+              <div className="admin-form-section-title">Content &amp; call to action</div>
               <label className="block space-y-1">
-                <span>CTA button label</span>
+                <span>Excerpt / subtitle</span>
                 <input
-                  value={form.ctaLabel}
-                  onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })}
+                  value={form.excerpt}
+                  onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                  placeholder="Short summary shown under the page heading"
                 />
               </label>
               <label className="block space-y-1">
-                <span>CTA button link</span>
-                <input
-                  value={form.ctaHref}
-                  onChange={(e) => setForm({ ...form, ctaHref: e.target.value })}
+                <span>Page content</span>
+                <textarea
+                  rows={5}
+                  value={form.content}
+                  onChange={(e) => setForm({ ...form, content: e.target.value })}
+                  placeholder="Write your page content here. Separate paragraphs with a blank line."
                 />
               </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block space-y-1">
+                  <span>CTA button label</span>
+                  <input
+                    value={form.ctaLabel}
+                    onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })}
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span>CTA button link</span>
+                  <input
+                    value={form.ctaHref}
+                    onChange={(e) => setForm({ ...form, ctaHref: e.target.value })}
+                  />
+                </label>
+              </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={closeModal}>

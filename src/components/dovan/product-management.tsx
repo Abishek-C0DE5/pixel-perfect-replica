@@ -12,6 +12,7 @@ import {
   ArrowRight,
   ImagePlus,
   ArrowLeft,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,7 @@ import {
 import { Modal, Status } from "./shared";
 import { useDemo } from "@/lib/dovan/store";
 import { categories, money, type Product } from "@/lib/dovan/catalog";
+import { adminSectionMeta } from "@/lib/dovan/management";
 import { productImages } from "./images";
 import { toast } from "sonner";
 export function ProductForm({ product, done }: { product?: Product; done: () => void }) {
@@ -237,6 +239,7 @@ export function ProductManagement({
   const [editing, setEditing] = useState<Product | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
+  const [sortBy, setSortBy] = useState<"default" | "name" | "price-asc" | "price-desc" | "stock">("default");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -244,19 +247,28 @@ export function ProductManagement({
     setPage(1);
   }, [section, statusParam]);
 
-  const filtered = products.filter(
-    (p) =>
-      p.name.toLowerCase().includes(q.toLowerCase()) &&
-      (status === "All statuses" || p.status === status),
-  );
+  const filtered = products
+    .filter(
+      (p) =>
+        (p.name + " " + p.category).toLowerCase().includes(q.toLowerCase()) &&
+        (status === "All statuses" || p.status === status),
+    )
+    .sort((a, b) => {
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      if (sortBy === "stock") return a.stock - b.stock;
+      return 0;
+    });
   const rows = filtered.slice((page - 1) * 6, page * 6);
+  const isAdmin = role === "admin";
   const update = (id: string, value: string) => {
     setProducts((old) => old.map((p) => (p.id === id ? { ...p, status: value } : p)));
     toast.success(`Product ${value.toLowerCase()}.`);
   };
   return (
     <>
-      <div className={role === "seller" ? "space-y-3" : "data-panel"}>
+      <div className={isAdmin ? "admin-flat-section" : "space-y-3"}>
         {role === "seller" ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
@@ -305,17 +317,24 @@ export function ProductManagement({
             </div>
           </div>
         ) : (
-          <div className="table-tools">
-            <input
-              placeholder="Search products..."
-              aria-label="Search management products"
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setPage(1);
-              }}
-            />
-            <div className="flex items-center gap-3">
+          <div className="admin-header-bar !mb-0">
+            <div>
+              <h1>Products</h1>
+              <p>{adminSectionMeta["products"]?.description}</p>
+            </div>
+            <div className="admin-header-controls">
+              <div className="admin-toolbar-search !w-[220px] !flex-none">
+                <Search size={14} />
+                <input
+                  placeholder="Search products or categories..."
+                  aria-label="Search management products"
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              </div>
               <Select
                 value={status}
                 onValueChange={(value) => {
@@ -325,7 +344,7 @@ export function ProductManagement({
               >
                 <SelectTrigger
                   aria-label="Product status filter"
-                  className="h-10 w-[160px] bg-background text-xs"
+                  className="h-9 w-[135px] bg-background text-xs"
                 >
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
@@ -344,15 +363,46 @@ export function ProductManagement({
                   </SelectItem>
                 </SelectContent>
               </Select>
-              <Button className="h-10" onClick={() => setAdding(true)}>
-                <Plus />
+              <Select
+                value={sortBy}
+                onValueChange={(value) => {
+                  setSortBy(value as typeof sortBy);
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger
+                  aria-label="Sort products"
+                  className="h-9 w-[145px] bg-background text-xs"
+                >
+                  <SelectValue placeholder="Sort: Default" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="default" className="text-xs">
+                    Sort: Default
+                  </SelectItem>
+                  <SelectItem value="name" className="text-xs">
+                    Name (A–Z)
+                  </SelectItem>
+                  <SelectItem value="price-asc" className="text-xs">
+                    Price: Low to high
+                  </SelectItem>
+                  <SelectItem value="price-desc" className="text-xs">
+                    Price: High to low
+                  </SelectItem>
+                  <SelectItem value="stock" className="text-xs">
+                    Stock: Low first
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Button size="sm" className="h-9 shrink-0" onClick={() => setAdding(true)}>
+                <Plus size={14} />
                 Add product
               </Button>
             </div>
           </div>
         )}
-        <div className="table-wrap">
-          <table className="data-table">
+        <div className={isAdmin ? "admin-table-wrap" : "table-wrap"}>
+          <table className={isAdmin ? "admin-table" : "data-table"}>
             <thead>
               <tr>
                 <th>PRODUCT</th>
@@ -430,14 +480,93 @@ export function ProductManagement({
             </tbody>
           </table>
           {!rows.length && (
-            <div className="empty-state">
-              <Package size={35} />
-              <h2>No products to show</h2>
-              <p>Try a different search or add a new listing.</p>
+            <div className="admin-empty">
+              <div className="admin-empty-icon">
+                <Package size={18} />
+              </div>
+              <h3>No products match your filters</h3>
+              <p>Try a different search term or reset your active filters.</p>
+              <div className="flex gap-2 mt-1">
+                {(q || status !== "All statuses") && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setQ("");
+                      setStatus("All statuses");
+                      setPage(1);
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                )}
+                <Button size="sm" onClick={() => setAdding(true)}>
+                  <Plus size={14} />
+                  Add product
+                </Button>
+              </div>
             </div>
           )}
         </div>
-        <div className="flex justify-end items-center border-t border-border pt-5 mt-3 text-[11px] text-muted-foreground">
+        {isAdmin && (
+          <div className="admin-mobile-list">
+            {rows.map((p) => (
+              <div className="admin-mobile-row" key={`m-${p.id}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="table-product min-w-0">
+                    <img src={productImages[p.image]} alt={p.name} width={38} height={38} />
+                    <div className="min-w-0">
+                      <div className="font-medium text-sm truncate">{p.name}</div>
+                      <div className="text-[11px] text-muted-foreground">{p.category} · {p.unit}</div>
+                    </div>
+                  </div>
+                  <Status value={p.status} />
+                </div>
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold">{money(p.price)}</span>
+                    <span className={p.stock < 20 ? "text-warning" : "text-muted-foreground"}>
+                      {p.stock} units
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {p.status === "Pending" && (
+                      <>
+                        <Button variant="ghost" size="icon" aria-label={`Approve ${p.name}`} onClick={() => update(p.id, "Approved")}>
+                          <Check className="text-primary" size={14} />
+                        </Button>
+                        <Button variant="ghost" size="icon" aria-label={`Reject ${p.name}`} onClick={() => update(p.id, "Rejected")}>
+                          <X className="text-destructive" size={14} />
+                        </Button>
+                      </>
+                    )}
+                    <Button size="icon" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}>
+                      <Pencil size={14} />
+                    </Button>
+                    <Button size="icon" variant="ghost" aria-label={`Delete ${p.name}`} onClick={() => setRemoving(p)}>
+                      <Trash2 size={14} className="text-muted-foreground" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {!rows.length && (
+              <div className="admin-empty">
+                <div className="admin-empty-icon">
+                  <Package size={18} />
+                </div>
+                <h3>No products match your filters</h3>
+                <p>Try a different search term or reset your active filters.</p>
+              </div>
+            )}
+          </div>
+        )}
+        <div className={isAdmin ? "admin-pagination" : "flex justify-end items-center border-t border-border pt-5 mt-3 text-[11px] text-muted-foreground"}>
+          {isAdmin && (
+            <span>
+              Showing {filtered.length === 0 ? 0 : (page - 1) * 6 + 1}–{Math.min(page * 6, filtered.length)} of {filtered.length} products
+            </span>
+          )}
           <div className="flex gap-2">
             <Button
               variant="outline"

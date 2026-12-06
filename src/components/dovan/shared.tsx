@@ -685,7 +685,7 @@ export function Breadcrumb({ items }: { items: string[] }) {
 export function Status({ value }: { value: string }) {
   return (
     <span
-      className={`status ${["Pending", "Preparing", "Assigned", "In transit", "Open", "Pending review", "Draft"].includes(value) ? "pending" : ""} ${["Rejected", "Cancelled", "Offline"].includes(value) ? "rejected" : ""} ${value === "Inactive" ? "inactive" : ""}`}
+      className={`status ${["Pending", "Processing", "Preparing", "Assigned", "In transit", "Open", "Pending review", "Draft"].includes(value) ? "pending" : ""} ${["Rejected", "Cancelled", "Offline"].includes(value) ? "rejected" : ""} ${value === "Inactive" ? "inactive" : ""}`}
     >
       {value}
     </span>

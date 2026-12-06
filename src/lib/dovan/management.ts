@@ -29,6 +29,54 @@ export const titleOf = (s: string) =>
     .split("-")
     .map((x) => x.charAt(0).toUpperCase() + x.slice(1))
     .join(" ");
+
+export const adminSectionMeta: Record<string, { description: string }> = {
+  overview: {
+    description: "Storefront catalog, operations, and community performance.",
+  },
+  products: {
+    description: "Manage catalog listings, pricing, inventory, and approval status.",
+  },
+  categories: {
+    description: "Organize storefront departments and product counts.",
+  },
+  "seller-approvals": {
+    description: "Review pending vendor submissions and catalog approvals.",
+  },
+  orders: {
+    description: "Track customer orders, payments, and delivery fulfillment.",
+  },
+  customers: {
+    description: "Searchable directory of registered customer accounts.",
+  },
+  promotions: {
+    description: "Configure discount codes, redemptions, and validity windows.",
+  },
+  "home-banners": {
+    description: "Curate homepage hero slides and promotional banners.",
+  },
+  pages: {
+    description: "Create and publish storefront content and landing pages.",
+  },
+  rewards: {
+    description: "Manage loyalty point redemption tiers and active perks.",
+  },
+  "referral-transactions": {
+    description: "Audit member referral invitations and point payouts.",
+  },
+  "support-tickets": {
+    description: "Triage customer support inquiries by priority and status.",
+  },
+  notifications: {
+    description: "Manage customer push alerts, drafts, and broadcast logs.",
+  },
+  announcements: {
+    description: "Publish and schedule storefront-wide notices.",
+  },
+  "audit-logs": {
+    description: "Chronological record of administrative actions and updates.",
+  },
+};
 export const records: Record<string, DemoRecord[]> = {
   categories: [
     {

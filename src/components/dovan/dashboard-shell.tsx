@@ -134,7 +134,7 @@ export function DashboardShell({
             </span>
           </div>
           <div className="flex items-center gap-5">
-            <RoleSwitcher />
+            {role !== "admin" && <RoleSwitcher />}
             <Link href="/account/notifications" aria-label="Notifications">
               <Bell size={18} />
             </Link>

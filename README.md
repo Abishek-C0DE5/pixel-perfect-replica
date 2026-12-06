@@ -1,4 +1,4 @@
-# Dovan — Fresh Groceries Storefront & Dashboards (Next.js)
+# Dovan | Fresh Groceries Storefront & Dashboards (Next.js)
 
 Dovan is a Next.js App Router storefront and multi-role operations demo (Customer, Admin, Seller, and Delivery Partner) ready for zero-config deployment on Vercel.
 

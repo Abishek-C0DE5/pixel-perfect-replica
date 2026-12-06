@@ -83,9 +83,7 @@ export function RoleSwitcher() {
     ? "Admin"
     : pathname.startsWith("/seller")
       ? "Seller"
-      : pathname.startsWith("/delivery")
-        ? "Delivery"
-        : "Customer";
+      : "Customer";
 
   return (
     <Select
@@ -94,8 +92,7 @@ export function RoleSwitcher() {
         setRole(r);
         if (r === "Customer") router.push("/");
         else if (r === "Admin") router.push("/admin/overview");
-        else if (r === "Seller") router.push("/seller/overview");
-        else router.push("/delivery/overview");
+        else router.push("/seller/overview");
       }}
     >
       <SelectTrigger aria-label="Switch workspace" className="h-8 w-[114px] bg-background text-xs">
@@ -110,9 +107,6 @@ export function RoleSwitcher() {
         </SelectItem>
         <SelectItem value="Seller" className="text-xs">
           Seller
-        </SelectItem>
-        <SelectItem value="Delivery" className="text-xs">
-          Delivery
         </SelectItem>
       </SelectContent>
     </Select>
@@ -518,7 +512,6 @@ export function Footer() {
           <div>
             <h4>Grow with us</h4>
             <Link href="/seller/overview">Become a seller</Link>
-            <Link href="/delivery/overview">Delivery partners</Link>
             <Link href="/account/referrals">Refer a friend</Link>
             <Link href="/admin/overview">Admin center</Link>
           </div>

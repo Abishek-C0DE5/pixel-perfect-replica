@@ -9,7 +9,6 @@ import {
   CheckSquare,
   ShoppingBag,
   UsersRound,
-  Truck,
   Tag,
   Image,
   FileText,
@@ -19,20 +18,15 @@ import {
   Bell,
   Megaphone,
   ClipboardList,
-  PlusCircle,
   Clock3,
   Warehouse,
-  Wallet,
-  CalendarDays,
-  Star,
-  UserRound,
   Menu,
   X,
   ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand, RoleSwitcher } from "./shared";
-import { adminSections, sellerSections, deliverySections, titleOf } from "@/lib/dovan/management";
+import { adminSections, sellerSections, titleOf } from "@/lib/dovan/management";
 
 const sectionIcons: Record<string, typeof Package> = {
   overview: LayoutDashboard,
@@ -41,8 +35,6 @@ const sectionIcons: Record<string, typeof Package> = {
   "seller-approvals": CheckSquare,
   orders: ShoppingBag,
   customers: UsersRound,
-  "delivery-partners": Truck,
-  "delivery-assignments": Truck,
   promotions: Tag,
   "home-banners": Image,
   pages: FileText,
@@ -52,18 +44,10 @@ const sectionIcons: Record<string, typeof Package> = {
   notifications: Bell,
   announcements: Megaphone,
   "audit-logs": ClipboardList,
-  "add-product": PlusCircle,
   "pending-products": Clock3,
   "approved-products": CheckSquare,
   "rejected-products": X,
   stock: Warehouse,
-  "assigned-orders": ShoppingBag,
-  "current-delivery": Truck,
-  history: Clock3,
-  earnings: Wallet,
-  shifts: CalendarDays,
-  reviews: Star,
-  profile: UserRound,
 };
 
 export function DashboardShell({
@@ -71,21 +55,14 @@ export function DashboardShell({
   section,
   children,
 }: {
-  role: "admin" | "seller" | "delivery";
+  role: "admin" | "seller";
   section: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const pages =
-    role === "admin" ? adminSections : role === "seller" ? sellerSections : deliverySections;
-  const label =
-    role === "admin" ? "Admin workspace" : role === "seller" ? "Seller center" : "Delivery partner";
-  const user =
-    role === "delivery"
-      ? "Rajan Shrestha"
-      : role === "seller"
-        ? "Himalayan Organics"
-        : "Abishek Stha";
+  const pages = role === "admin" ? adminSections : sellerSections;
+  const label = role === "admin" ? "Admin workspace" : "Seller center";
+  const user = role === "seller" ? "Himalayan Organics" : "Abishek Stha";
 
   return (
     <div className="dashboard">
@@ -158,7 +135,7 @@ export function DashboardShell({
             </Link>
             <div className="flex items-center gap-2">
               <span className="h-8 w-8 bg-secondary text-primary rounded-full grid place-items-center font-semibold text-[11px]">
-                {role === "delivery" ? "RS" : role === "seller" ? "HO" : "AS"}
+                {role === "seller" ? "HO" : "AS"}
               </span>
               <span className="text-xs hidden lg:block">{user}</span>
               <ChevronDown size={12} className="hidden lg:block" />

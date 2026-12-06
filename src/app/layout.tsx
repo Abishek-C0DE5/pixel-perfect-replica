@@ -4,18 +4,18 @@ import "../styles.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Dovan — Fresh finds, everyday",
+  title: "Dovan | Fresh finds, everyday",
   description:
     "Thoughtfully chosen fresh groceries and everyday essentials, delivered with care by Dovan.",
   authors: [{ name: "Dovan" }],
   openGraph: {
-    title: "Dovan — Fresh finds, everyday",
+    title: "Dovan | Fresh finds, everyday",
     description: "Fresh groceries and everyday essentials, delivered with care.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dovan — Fresh finds, everyday",
+    title: "Dovan | Fresh finds, everyday",
     description: "Fresh groceries and everyday essentials, delivered with care.",
   },
   icons: {

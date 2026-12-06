@@ -266,17 +266,8 @@ export function RecordManagement({ section }: { section: string }) {
               />
             </label>
             <label className="form-field">
-              {section === "delivery-assignments" ? "Delivery partner" : "Value / summary"}
-              {section === "delivery-assignments" ? (
-                <select name="value" defaultValue={editing?.value}>
-                  <option>Unassigned</option>
-                  <option>Rajan Shrestha</option>
-                  <option>Bikash Thapa</option>
-                  <option>Nisha Rai</option>
-                </select>
-              ) : (
-                <input name="value" required defaultValue={editing?.value} readOnly={orderMode} />
-              )}
+              Value / summary
+              <input name="value" required defaultValue={editing?.value} readOnly={orderMode} />
             </label>
             <label className="form-field">
               Status
@@ -292,18 +283,16 @@ export function RecordManagement({ section }: { section: string }) {
                       ? ["Pending", "Approved", "Rejected"]
                       : section === "notifications"
                         ? ["Draft", "Sent"]
-                        : section === "delivery-assignments"
-                          ? ["Pending", "Assigned", "In transit", "Delivered"]
-                          : [
-                              "Active",
-                              "Inactive",
-                              "Pending",
-                              "Approved",
-                              "Rejected",
-                              "Completed",
-                              "Online",
-                              "Offline",
-                            ]
+                        : [
+                            "Active",
+                            "Inactive",
+                            "Pending",
+                            "Approved",
+                            "Rejected",
+                            "Completed",
+                            "Online",
+                            "Offline",
+                          ]
                 ).map((s) => (
                   <option key={s}>{s}</option>
                 ))}
@@ -373,18 +362,6 @@ export function RecordManagement({ section }: { section: string }) {
               <Send />
             </Button>
           )}
-          {section === "delivery-assignments" && (
-            <Button
-              className="mt-5"
-              onClick={() => {
-                setEditing(detail);
-                setDetail(null);
-              }}
-            >
-              Assign delivery partner
-              <TruckIcon />
-            </Button>
-          )}
         </Modal>
       )}
       {deleteRecord && (
@@ -415,7 +392,4 @@ export function RecordManagement({ section }: { section: string }) {
       )}
     </>
   );
-}
-function TruckIcon() {
-  return <ArrowRight />;
 }

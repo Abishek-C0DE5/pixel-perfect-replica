@@ -13,8 +13,6 @@ export const adminSections = [
   "seller-approvals",
   "orders",
   "customers",
-  "delivery-partners",
-  "delivery-assignments",
   "promotions",
   "home-banners",
   "pages",
@@ -28,21 +26,10 @@ export const adminSections = [
 export const sellerSections = [
   "overview",
   "products",
-  "add-product",
   "pending-products",
   "approved-products",
   "rejected-products",
   "stock",
-];
-export const deliverySections = [
-  "overview",
-  "assigned-orders",
-  "current-delivery",
-  "history",
-  "earnings",
-  "shifts",
-  "reviews",
-  "profile",
 ];
 export const titleOf = (s: string) =>
   s
@@ -134,58 +121,6 @@ export const records: Record<string, DemoRecord[]> = {
       value: "15 orders",
       status: "Active",
       date: "Nov 25",
-    },
-  ],
-  "delivery-partners": [
-    {
-      id: "DP-041",
-      name: "Rajan Shrestha",
-      detail: "Kathmandu · Motorbike",
-      value: "148 deliveries",
-      status: "Online",
-      date: "Nov 28",
-    },
-    {
-      id: "DP-042",
-      name: "Bikash Thapa",
-      detail: "Lalitpur · Motorbike",
-      value: "96 deliveries",
-      status: "Online",
-      date: "Nov 28",
-    },
-    {
-      id: "DP-043",
-      name: "Nisha Rai",
-      detail: "Bhaktapur · Scooter",
-      value: "112 deliveries",
-      status: "Offline",
-      date: "Nov 27",
-    },
-  ],
-  "delivery-assignments": [
-    {
-      id: "DV-10491",
-      name: "Abishek Stha",
-      detail: "Lazimpat, Kathmandu",
-      value: "Rajan Shrestha",
-      status: "Assigned",
-      date: "Nov 28",
-    },
-    {
-      id: "DV-10490",
-      name: "Sita Karki",
-      detail: "Jhamsikhel, Lalitpur",
-      value: "Unassigned",
-      status: "Pending",
-      date: "Nov 28",
-    },
-    {
-      id: "DV-10489",
-      name: "Aarav Sharma",
-      detail: "Boudha, Kathmandu",
-      value: "Bikash Thapa",
-      status: "In transit",
-      date: "Nov 28",
     },
   ],
   promotions: [

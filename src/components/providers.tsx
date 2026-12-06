@@ -10,7 +10,7 @@ import { Header, Footer, MobileNav } from "@/components/dovan/shared";
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   const pathname = usePathname() ?? "/";
-  const dashboard = /^\/(admin|seller|delivery)(\/|$)/.test(pathname);
+  const dashboard = /^\/(admin|seller)(\/|$)/.test(pathname);
   const account = /^\/account(\/|$)/.test(pathname);
 
   return (

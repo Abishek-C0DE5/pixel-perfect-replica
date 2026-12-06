@@ -207,7 +207,7 @@ export function CheckoutView() {
               <>
                 <h2 className="text-lg mb-2">How would you like to pay?</h2>
                 <p className="text-xs text-muted-foreground mb-6">
-                  Demo selection only — no payment will be processed.
+                  Demo selection only | no payment will be processed.
                 </p>
                 {[
                   [Banknote, "Cash on delivery"],
@@ -229,7 +229,7 @@ export function CheckoutView() {
                         <span className="text-[10px] text-muted-foreground">
                           {label === "Cash on delivery"
                             ? "Pay when your fresh finds arrive"
-                            : "Demo payment method — no details needed"}
+                            : "Demo payment method | no details needed"}
                         </span>
                       </div>
                     </label>

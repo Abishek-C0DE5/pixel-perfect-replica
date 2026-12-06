@@ -19,7 +19,6 @@ import {
   Megaphone,
   ClipboardList,
   Clock3,
-  Warehouse,
   Menu,
   X,
   ChevronDown,
@@ -47,7 +46,6 @@ const sectionIcons: Record<string, typeof Package> = {
   "pending-products": Clock3,
   "approved-products": CheckSquare,
   "rejected-products": X,
-  stock: Warehouse,
 };
 
 export function DashboardShell({
@@ -100,7 +98,7 @@ export function DashboardShell({
                 onClick={() => setOpen(false)}
               >
                 <Icon />
-                {page === "stock" ? "Stock management" : titleOf(page)}
+                {titleOf(page)}
                 {page === "seller-approvals" && (
                   <span className="ml-auto text-[10px] bg-warning-soft text-warning px-1.5 rounded">
                     2

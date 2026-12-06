@@ -29,7 +29,6 @@ export const sellerSections = [
   "pending-products",
   "approved-products",
   "rejected-products",
-  "stock",
 ];
 export const titleOf = (s: string) =>
   s

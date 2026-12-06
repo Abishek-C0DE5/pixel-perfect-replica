@@ -96,7 +96,7 @@ export function SellerDashboardView({ section }: { section: string }) {
     <DashboardShell role="seller" section={section}>
       <div className="dashboard-title">
         <div>
-          <h1>{section === "stock" ? "Stock management" : titleOf(section)}</h1>
+          <h1>{titleOf(section)}</h1>
           <p>Himalayan Organics · Manage fresh listings, pricing, and inventory.</p>
         </div>
         {section !== "add-product" && (

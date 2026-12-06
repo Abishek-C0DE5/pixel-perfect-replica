@@ -147,7 +147,6 @@ export function Header() {
   const { cart, products, profile, add } = useDemo();
   const [search, setSearch] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState([
     {
@@ -238,7 +237,6 @@ export function Header() {
                   aria-label="Search products"
                   onClick={() => {
                     setNotificationsOpen(false);
-                    setAccountOpen(false);
                     setMobileSearchOpen(true);
                   }}
                 >
@@ -251,7 +249,6 @@ export function Header() {
                     aria-label="Notifications"
                     onClick={() => {
                       setNotificationsOpen(!notificationsOpen);
-                      setAccountOpen(false);
                     }}
                   >
                     <span className="relative inline-flex shrink-0">
@@ -309,7 +306,6 @@ export function Header() {
                   className="header-action cursor-pointer"
                   aria-label="Shopping cart"
                   onClick={() => {
-                    setAccountOpen(false);
                     setNotificationsOpen(false);
                     setCartOpen(true);
                   }}
@@ -319,50 +315,20 @@ export function Header() {
                     {totalItems > 0 && <b className="counter">{totalItems}</b>}
                   </span>
                 </button>
-                <div className="relative">
-                  <button
-                    type="button"
-                    className="header-action account cursor-pointer"
-                    aria-label="My account"
-                    onClick={() => {
-                      setAccountOpen(!accountOpen);
-                      setNotificationsOpen(false);
-                    }}
-                  >
-                    <UserRound size={21} />
-                    <span className="label text-left">
-                      <span className="block text-[10px] font-normal text-muted-foreground">
-                        Hello, {profile.name.split(" ")[0] || "there"}
-                      </span>
-                      <span className="text-xs font-medium">My account</span>
+                <Link
+                  href="/account/profile"
+                  className="header-action account cursor-pointer"
+                  aria-label="My account"
+                  onClick={() => setNotificationsOpen(false)}
+                >
+                  <UserRound size={21} />
+                  <span className="label text-left">
+                    <span className="block text-[10px] font-normal text-muted-foreground">
+                      Hello, {profile.name.split(" ")[0] || "there"}
                     </span>
-                  </button>
-                  {accountOpen && (
-                    <div className="absolute right-0 top-10 z-50 w-44 border border-border bg-background p-2 rounded-md shadow-sm">
-                      <Link
-                        href="/account/profile"
-                        className="block p-2 text-xs rounded hover:bg-muted"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        My profile
-                      </Link>
-                      <Link
-                        href="/account/orders"
-                        className="block p-2 text-xs rounded hover:bg-muted"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        My orders
-                      </Link>
-                      <Link
-                        href="/account/rewards"
-                        className="block p-2 text-xs rounded hover:bg-muted"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        Rewards & points
-                      </Link>
-                    </div>
-                  )}
-                </div>
+                    <span className="text-xs font-medium">My account</span>
+                  </span>
+                </Link>
               </div>
             </>
           )}

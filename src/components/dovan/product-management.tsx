@@ -315,26 +315,7 @@ export function ProductManagement({
                   <td className="text-muted-foreground text-[11px]">{p.category}</td>
                   <td className="font-semibold">{money(p.price)}</td>
                   <td>
-                    {section === "stock" ? (
-                      <input
-                        type="number"
-                        min={0}
-                        value={p.stock}
-                        aria-label={`Stock for ${p.name}`}
-                        className="max-w-20"
-                        onChange={(e) =>
-                          setProducts((old) =>
-                            old.map((x) =>
-                              x.id === p.id
-                                ? { ...x, stock: Math.max(0, Number(e.target.value)) }
-                                : x,
-                            ),
-                          )
-                        }
-                      />
-                    ) : (
-                      <span className={p.stock < 20 ? "text-warning" : ""}>{p.stock} units</span>
-                    )}
+                    <span className={p.stock < 20 ? "text-warning" : ""}>{p.stock} units</span>
                   </td>
                   <td>
                     <Status value={p.status} />

@@ -426,218 +426,289 @@ export function AccountView({ section }: { section: string }) {
                 />
               )
             ) : section === "orders" ? (
-              <div className={order ? "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" : ""}>
-                <div className={order ? "hidden lg:block lg:col-span-5" : ""}>
-                  {orders
-                    .filter((o) => tab === "All orders" || o.status === tab)
-                    .map((o) => {
-                      const active = order?.id === o.id;
-                      return (
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => setOrder(active ? null : o)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              setOrder(active ? null : o);
-                            }
-                          }}
-                          className={`record-card cursor-pointer transition-colors ${
-                            active ? "border-primary bg-secondary/25" : "hover:border-foreground/30"
-                          }`}
-                          key={o.id}
-                        >
-                          <div className="flex justify-between items-center gap-3">
-                            <div>
-                              <strong className="text-sm font-bold text-foreground">{o.id}</strong>
-                              <p className="text-xs text-muted-foreground mt-1">
-                                {o.date} · {o.items.length}{" "}
-                                {o.items.length === 1 ? "item" : "items"}
-                              </p>
-                            </div>
-                            <Status value={o.status} />
-                          </div>
-                          <div className="flex gap-3 items-center mt-4">
-                            {o.items.slice(0, 3).map((item) => {
-                              const p = products.find((prod) => prod.id === item.id);
-                              return p ? (
-                                <img
-                                  key={p.id}
-                                  src={productImages[p.image]}
-                                  alt={p.name}
-                                  width={42}
-                                  height={42}
-                                  className="w-10 h-10 object-contain"
-                                />
-                              ) : null;
-                            })}
-                            <strong className="ml-auto text-sm font-bold text-foreground">
-                              {money(o.total)}
-                            </strong>
-                            {!order && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                                View order <ArrowRight size={13} />
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
+              (() => {
+                const visibleOrders = orders.filter(
+                  (o) => tab === "All orders" || o.status === tab,
+                );
+                if (!visibleOrders.length) {
+                  return (
+                    <Empty
+                      title="No orders here yet"
+                      text="Orders matching this status will appear right here."
+                      icon={ShoppingBag}
+                    />
+                  );
+                }
+                return (
+                  <div
+                    className={order ? "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" : ""}
+                  >
+                    <div
+                      className={
+                        order
+                          ? "hidden lg:flex lg:flex-col gap-3.5 lg:col-span-5"
+                          : "grid grid-cols-1 md:grid-cols-2 gap-5"
+                      }
+                    >
+                      {visibleOrders.map((o) => {
+                        const active = order?.id === o.id;
+                        const resolvedItems = o.items
+                          .map((item) => {
+                            const p = products.find((prod) => prod.id === item.id);
+                            return p ? { ...item, product: p } : null;
+                          })
+                          .filter((x): x is NonNullable<typeof x> => Boolean(x));
+                        const itemNames = resolvedItems
+                          .slice(0, 2)
+                          .map((x) => x.product.name)
+                          .join(", ");
+                        const extraCount = Math.max(0, resolvedItems.length - 3);
 
-                {order && (
-                  <div className="lg:col-span-7 lg:sticky lg:top-0 min-w-0 space-y-4 animate-in slide-in-from-right-4 fade-in duration-200">
-                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                            {order.id}
-                          </h3>
-                          <Status value={order.status} />
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {order.date} · {order.items.length}{" "}
-                          {order.items.length === 1 ? "item" : "items"} · {order.payment}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        className="p-1.5 rounded-md text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-                        aria-label="Close order details"
-                        onClick={() => setOrder(null)}
-                      >
-                        <ArrowLeft size={16} />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs">
-                      {["Confirmed", "Preparing", "Delivered"].map((step, i) => {
-                        const currentStep =
-                          order.status === "Delivered" ? 2 : order.status === "Preparing" ? 1 : 0;
-                        const done = i <= currentStep;
                         return (
-                          <div key={step} className="flex items-center gap-2 flex-1 min-w-0">
-                            <span
-                              className={`h-2 w-2 rounded-full shrink-0 ${
-                                done ? "bg-primary" : "bg-border"
-                              }`}
-                            />
-                            <span
-                              className={`truncate ${
-                                done ? "font-semibold text-foreground" : "text-muted-foreground"
-                              }`}
-                            >
-                              {step}
-                            </span>
-                            {i < 2 && (
-                              <span
-                                className={`h-px flex-1 ${
-                                  i < currentStep ? "bg-primary" : "bg-border"
-                                }`}
-                              />
-                            )}
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setOrder(active ? null : o)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setOrder(active ? null : o);
+                              }
+                            }}
+                            className={`group rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 cursor-pointer transition-all ${
+                              active
+                                ? "border-primary bg-secondary/20 ring-1 ring-primary/20"
+                                : "border-border hover:border-foreground/25 hover:shadow-sm"
+                            }`}
+                            key={o.id}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <strong className="text-sm font-bold text-foreground tracking-tight">
+                                  {o.id}
+                                </strong>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  {o.date} · {o.items.length}{" "}
+                                  {o.items.length === 1 ? "item" : "items"}
+                                </p>
+                              </div>
+                              <Status value={o.status} />
+                            </div>
+
+                            <div className="space-y-2.5">
+                              <div className="flex items-center gap-2">
+                                {resolvedItems.slice(0, 3).map(({ product: p }) => (
+                                  <div
+                                    key={p.id}
+                                    className="w-12 h-12 rounded-lg bg-muted/70 border border-border/60 p-1.5 flex items-center justify-center shrink-0"
+                                  >
+                                    <img
+                                      src={productImages[p.image]}
+                                      alt={p.name}
+                                      width={40}
+                                      height={40}
+                                      className="w-full h-full object-contain"
+                                    />
+                                  </div>
+                                ))}
+                                {extraCount > 0 && (
+                                  <span className="w-12 h-12 rounded-lg bg-muted/50 border border-dashed border-border text-xs font-semibold text-muted-foreground flex items-center justify-center shrink-0">
+                                    +{extraCount}
+                                  </span>
+                                )}
+                              </div>
+                              {itemNames && (
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {itemNames}
+                                  {resolvedItems.length > 2
+                                    ? ` +${resolvedItems.length - 2} more`
+                                    : ""}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex items-end justify-between gap-3 pt-3.5 border-t border-border">
+                              <div>
+                                <span className="block text-[11px] text-muted-foreground">
+                                  {o.payment}
+                                </span>
+                                <strong className="text-base font-bold text-foreground">
+                                  {money(o.total)}
+                                </strong>
+                              </div>
+                              {!order && (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:translate-x-0.5 transition-transform">
+                                  View details <ArrowRight size={13} />
+                                </span>
+                              )}
+                            </div>
                           </div>
                         );
                       })}
                     </div>
 
-                    <div className="divide-y divide-border border-t border-border">
-                      {order.items.map((item) => {
-                        const p = products.find((x) => x.id === item.id);
-                        return p ? (
-                          <div key={item.id} className="flex gap-3 items-center py-2.5">
-                            <img
-                              src={productImages[p.image]}
-                              alt={p.name}
-                              width={44}
-                              height={44}
-                              className="w-11 h-11 object-contain rounded bg-muted p-1 shrink-0"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-semibold text-foreground truncate">
-                                {p.name}
-                              </p>
-                              <p className="text-xs text-muted-foreground mt-0.5">
-                                {p.unit} × {item.quantity}
-                              </p>
+                    {order && (
+                      <div className="lg:col-span-7 lg:sticky lg:top-0 min-w-0 space-y-4 animate-in slide-in-from-right-4 fade-in duration-200">
+                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                                {order.id}
+                              </h3>
+                              <Status value={order.status} />
                             </div>
-                            <strong className="text-sm font-semibold text-foreground shrink-0">
-                              {money(p.price * item.quantity)}
-                            </strong>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {order.date} · {order.items.length}{" "}
+                              {order.items.length === 1 ? "item" : "items"} · {order.payment}
+                            </p>
                           </div>
-                        ) : null;
-                      })}
-                    </div>
+                          <button
+                            type="button"
+                            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                            aria-label="Close order details"
+                            onClick={() => setOrder(null)}
+                          >
+                            <ArrowLeft size={16} />
+                          </button>
+                        </div>
 
-                    <dl className="space-y-2 pt-3 border-t border-border text-sm">
-                      <div className="flex flex-wrap justify-between gap-2 text-xs">
-                        <dt className="text-muted-foreground">Delivery address</dt>
-                        <dd className="font-medium text-foreground text-right">{order.address}</dd>
-                      </div>
-                      <div className="flex flex-wrap justify-between gap-2 text-xs">
-                        <dt className="text-muted-foreground">Payment</dt>
-                        <dd className="font-medium text-foreground text-right">{order.payment}</dd>
-                      </div>
-                      <div className="flex justify-between gap-4 pt-2.5 border-t border-border font-bold text-base">
-                        <dt>Total</dt>
-                        <dd>{money(order.total)}</dd>
-                      </div>
-                    </dl>
+                        <div className="flex items-center gap-2 text-xs">
+                          {["Confirmed", "Preparing", "Delivered"].map((step, i) => {
+                            const currentStep =
+                              order.status === "Delivered"
+                                ? 2
+                                : order.status === "Preparing"
+                                  ? 1
+                                  : 0;
+                            const done = i <= currentStep;
+                            return (
+                              <div key={step} className="flex items-center gap-2 flex-1 min-w-0">
+                                <span
+                                  className={`h-2 w-2 rounded-full shrink-0 ${
+                                    done ? "bg-primary" : "bg-border"
+                                  }`}
+                                />
+                                <span
+                                  className={`truncate ${
+                                    done ? "font-semibold text-foreground" : "text-muted-foreground"
+                                  }`}
+                                >
+                                  {step}
+                                </span>
+                                {i < 2 && (
+                                  <span
+                                    className={`h-px flex-1 ${
+                                      i < currentStep ? "bg-primary" : "bg-border"
+                                    }`}
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
 
-                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          order.items.forEach((item) => add(item.id, item.quantity));
-                          toast.success(`Added items from ${order.id} to your cart`);
-                        }}
-                      >
-                        <RotateCcw size={14} />
-                        Reorder items
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          const lines = [
-                            `DOVAN RECEIPT | ${order.id}`,
-                            `Date: ${order.date}`,
-                            `Status: ${order.status}`,
-                            `Delivery: ${order.address}`,
-                            `Payment: ${order.payment}`,
-                            "",
-                            "Items:",
-                            ...order.items.map((item) => {
-                              const p = products.find((x) => x.id === item.id);
-                              return p
-                                ? `- ${p.name} (${p.unit}) x${item.quantity}: ${money(p.price * item.quantity)}`
-                                : `- ${item.id} x${item.quantity}`;
-                            }),
-                            "",
-                            `Total: ${money(order.total)}`,
-                          ];
-                          const blob = new Blob([lines.join("\n")], {
-                            type: "text/plain;charset=utf-8",
-                          });
-                          const url = URL.createObjectURL(blob);
-                          const a = document.createElement("a");
-                          a.href = url;
-                          a.download = `dovan-receipt-${order.id}.txt`;
-                          a.click();
-                          URL.revokeObjectURL(url);
-                          toast.success(`Receipt downloaded for ${order.id}`);
-                        }}
-                      >
-                        <Download size={14} />
-                        Download receipt
-                      </Button>
-                    </div>
+                        <div className="divide-y divide-border border-t border-border">
+                          {order.items.map((item) => {
+                            const p = products.find((x) => x.id === item.id);
+                            return p ? (
+                              <div key={item.id} className="flex gap-3 items-center py-2.5">
+                                <img
+                                  src={productImages[p.image]}
+                                  alt={p.name}
+                                  width={44}
+                                  height={44}
+                                  className="w-11 h-11 object-contain rounded bg-muted p-1 shrink-0"
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-semibold text-foreground truncate">
+                                    {p.name}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground mt-0.5">
+                                    {p.unit} × {item.quantity}
+                                  </p>
+                                </div>
+                                <strong className="text-sm font-semibold text-foreground shrink-0">
+                                  {money(p.price * item.quantity)}
+                                </strong>
+                              </div>
+                            ) : null;
+                          })}
+                        </div>
+
+                        <dl className="space-y-2 pt-3 border-t border-border text-sm">
+                          <div className="flex flex-wrap justify-between gap-2 text-xs">
+                            <dt className="text-muted-foreground">Delivery address</dt>
+                            <dd className="font-medium text-foreground text-right">
+                              {order.address}
+                            </dd>
+                          </div>
+                          <div className="flex flex-wrap justify-between gap-2 text-xs">
+                            <dt className="text-muted-foreground">Payment</dt>
+                            <dd className="font-medium text-foreground text-right">
+                              {order.payment}
+                            </dd>
+                          </div>
+                          <div className="flex justify-between gap-4 pt-2.5 border-t border-border font-bold text-base">
+                            <dt>Total</dt>
+                            <dd>{money(order.total)}</dd>
+                          </div>
+                        </dl>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              order.items.forEach((item) => add(item.id, item.quantity));
+                              toast.success(`Added items from ${order.id} to your cart`);
+                            }}
+                          >
+                            <RotateCcw size={14} />
+                            Reorder items
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => {
+                              const lines = [
+                                `DOVAN RECEIPT | ${order.id}`,
+                                `Date: ${order.date}`,
+                                `Status: ${order.status}`,
+                                `Delivery: ${order.address}`,
+                                `Payment: ${order.payment}`,
+                                "",
+                                "Items:",
+                                ...order.items.map((item) => {
+                                  const p = products.find((x) => x.id === item.id);
+                                  return p
+                                    ? `- ${p.name} (${p.unit}) x${item.quantity}: ${money(p.price * item.quantity)}`
+                                    : `- ${item.id} x${item.quantity}`;
+                                }),
+                                "",
+                                `Total: ${money(order.total)}`,
+                              ];
+                              const blob = new Blob([lines.join("\n")], {
+                                type: "text/plain;charset=utf-8",
+                              });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement("a");
+                              a.href = url;
+                              a.download = `dovan-receipt-${order.id}.txt`;
+                              a.click();
+                              URL.revokeObjectURL(url);
+                              toast.success(`Receipt downloaded for ${order.id}`);
+                            }}
+                          >
+                            <Download size={14} />
+                            Download receipt
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                );
+              })()
             ) : section === "notifications" ? (
               <>
                 <div className="flex justify-end mb-3">

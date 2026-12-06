@@ -125,7 +125,7 @@ export function AccountView({ section }: { section: string }) {
     <main className="container-dovan">
       <div className="account-layout">
         <aside>
-          <div className="flex gap-3.5 items-center pb-5 mb-4 border-b border-border">
+          <div className="account-sidebar-user flex gap-3.5 items-center pb-5 mb-4 border-b border-border">
             <span className="w-12 h-12 rounded-full bg-secondary text-primary grid place-items-center text-base font-bold shrink-0">
               {initials}
             </span>
@@ -134,7 +134,7 @@ export function AccountView({ section }: { section: string }) {
               <p className="text-xs text-muted-foreground mt-0.5">Dovan community member</p>
             </div>
           </div>
-          <nav className="account-nav hidden md:flex">
+          <nav className="account-nav">
             {accountPages.map(([id, label, Icon]) => (
               <Link href={`/account/${id}`} className={section === id ? "active" : ""} key={id}>
                 <Icon size={17} />
@@ -144,7 +144,7 @@ export function AccountView({ section }: { section: string }) {
           </nav>
           <nav
             aria-label="Account sections"
-            className="flex md:hidden gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex md:hidden w-full max-w-full gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {accountPages.map(([id, label, Icon]) => {
               const active = section === id;
@@ -152,13 +152,13 @@ export function AccountView({ section }: { section: string }) {
                 <Link
                   key={id}
                   href={`/account/${id}`}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-medium shrink-0 transition-colors ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium shrink-0 transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card text-foreground border-border hover:border-primary/50"
+                      : "bg-background text-muted-foreground border-border hover:text-foreground"
                   }`}
                 >
-                  <Icon size={14} />
+                  <Icon size={13} />
                   {label}
                 </Link>
               );
@@ -167,10 +167,10 @@ export function AccountView({ section }: { section: string }) {
         </aside>
 
         <section>
-          <h1 className="page-title">
+          <h1 className="page-title !text-xl md:!text-[32px]">
             {accountPages.find((p) => p[0] === section)?.[1] ?? "My account"}
           </h1>
-          <p className="page-subtitle mb-5">
+          <p className="page-subtitle mb-4 md:mb-5">
             {section === "favorites"
               ? "A little collection of the things you love."
               : section === "rewards"
@@ -195,72 +195,80 @@ export function AccountView({ section }: { section: string }) {
 
           <div className="account-scroll">
             {section === "profile" ? (
-              <div className="space-y-8">
-                <div className="pb-6 border-b border-border flex flex-wrap items-center justify-between gap-5">
-                  <div className="flex items-center gap-4">
-                    <span className="w-16 h-16 rounded-full bg-secondary text-primary grid place-items-center text-xl font-bold shrink-0">
+              <div className="space-y-6 md:space-y-8">
+                <div className="pb-5 md:pb-6 border-b border-border flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                    <span className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-secondary text-primary grid place-items-center text-base md:text-xl font-bold shrink-0">
                       {initials}
                     </span>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-xl font-bold text-foreground">{profile.name}</h2>
-                        <span className="px-2.5 py-0.5 rounded-full bg-secondary text-primary text-[11px] font-semibold">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-base md:text-xl font-bold text-foreground truncate">
+                          {profile.name}
+                        </h2>
+                        <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-secondary text-primary text-[11px] font-semibold">
                           Member since Nov 2026
                         </span>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {profile.email} · {profile.phone}
+                      <p className="text-xs md:text-sm text-muted-foreground mt-0.5 truncate">
+                        {profile.email}
+                        <span className="hidden sm:inline"> · {profile.phone}</span>
                       </p>
                     </div>
                   </div>
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" size="sm" className="shrink-0">
                     <Link href="/account/settings">
                       <Pencil size={13} />
-                      Edit profile
+                      <span className="hidden sm:inline">Edit profile</span>
+                      <span className="sm:hidden">Edit</span>
                     </Link>
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-8 border-b border-border">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 pb-6 md:pb-8 border-b border-border">
                   <Link
                     href="/account/orders"
-                    className="group block sm:pr-6 sm:border-r sm:border-border"
+                    className="group block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:pr-6 sm:border-r sm:border-border"
                   >
-                    <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-                      <span>Total orders</span>
-                      <ShoppingBag size={16} className="text-primary" />
+                    <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
+                      <span className="truncate">Total orders</span>
+                      <ShoppingBag size={15} className="text-primary shrink-0 sm:w-4 sm:h-4" />
                     </div>
-                    <strong className="block text-2xl font-bold text-foreground mt-2">
+                    <strong className="block text-xl sm:text-2xl font-bold text-foreground mt-2">
                       {orders.length}
                     </strong>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-2 group-hover:underline">
-                      View order history <ArrowRight size={12} />
+                    <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-primary mt-1.5 sm:mt-2 group-hover:underline">
+                      View orders <ArrowRight size={12} />
                     </span>
                   </Link>
 
                   <Link
                     href="/account/favorites"
-                    className="group block sm:pr-6 sm:border-r sm:border-border"
+                    className="group block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:pr-6 sm:border-r sm:border-border"
                   >
-                    <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-                      <span>Saved favorites</span>
-                      <Heart size={16} className="text-primary" />
+                    <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
+                      <span className="truncate">Favorites</span>
+                      <Heart size={15} className="text-primary shrink-0 sm:w-4 sm:h-4" />
                     </div>
-                    <strong className="block text-2xl font-bold text-foreground mt-2">
+                    <strong className="block text-xl sm:text-2xl font-bold text-foreground mt-2">
                       {favorites.length}
                     </strong>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-2 group-hover:underline">
-                      Browse saved items <ArrowRight size={12} />
+                    <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-primary mt-1.5 sm:mt-2 group-hover:underline">
+                      Saved items <ArrowRight size={12} />
                     </span>
                   </Link>
 
-                  <Link href="/account/rewards" className="group block">
-                    <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-                      <span>Dovan rewards</span>
-                      <Gift size={16} className="text-primary" />
+                  <Link
+                    href="/account/rewards"
+                    className="group col-span-2 sm:col-span-1 block min-w-0 rounded-xl border border-border bg-card p-3.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs font-medium">
+                      <span className="truncate">Dovan rewards</span>
+                      <Gift size={15} className="text-primary shrink-0 sm:w-4 sm:h-4" />
                     </div>
-                    <strong className="block text-2xl font-bold text-foreground mt-2">
-                      {points.toLocaleString()} pts
+                    <strong className="block text-xl sm:text-2xl font-bold text-foreground mt-2">
+                      {points.toLocaleString()}{" "}
+                      <span className="text-xs font-medium text-muted-foreground">pts</span>
                     </strong>
                     <div className="mt-2.5 h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
@@ -368,8 +376,8 @@ export function AccountView({ section }: { section: string }) {
                         <dd className="font-semibold text-foreground">{location}</dd>
                       </div>
                       <div className="flex justify-between gap-4 py-3">
-                        <dt className="text-muted-foreground">Primary address</dt>
-                        <dd className="font-semibold text-foreground text-right max-w-[220px]">
+                        <dt className="text-muted-foreground shrink-0">Primary address</dt>
+                        <dd className="font-semibold text-foreground text-right min-w-0 break-words">
                           {addresses[0]?.address ?? "Not set"}
                         </dd>
                       </div>

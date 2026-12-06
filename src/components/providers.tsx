@@ -19,9 +19,9 @@ export function Providers({ children }: { children: ReactNode }) {
         {dashboard ? (
           children
         ) : (
-          <div className="min-h-screen flex flex-col">
+          <div className="min-h-screen w-full overflow-x-clip flex flex-col">
             <Header />
-            <div className="flex-1">{children}</div>
+            <div className="flex-1 w-full min-w-0 pb-20 md:pb-0">{children}</div>
             {!account && <Footer />}
             <MobileNav />
           </div>

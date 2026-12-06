@@ -28,7 +28,6 @@ import {
   UserRound,
   Menu,
   X,
-  ArrowLeft,
   ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,6 @@ const sectionIcons: Record<string, typeof Package> = {
   overview: LayoutDashboard,
   products: Package,
   categories: Layers,
-  subcategories: Layers,
   "seller-approvals": CheckSquare,
   orders: ShoppingBag,
   customers: UsersRound,
@@ -135,16 +133,6 @@ export function DashboardShell({
             );
           })}
         </nav>
-        <div className="sidebar-bottom">
-          <Link href="/" className="flex gap-2 items-center text-primary">
-            <ArrowLeft size={15} />
-            Back to storefront
-          </Link>
-          <div className="flex items-center gap-2 mt-4 text-[10px] text-muted-foreground">
-            <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-            Demo workspace · Mock data
-          </div>
-        </div>
       </aside>
       <div className="dashboard-main">
         <header className="dashboard-header">

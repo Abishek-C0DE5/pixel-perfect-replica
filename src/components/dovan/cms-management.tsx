@@ -154,7 +154,7 @@ export function HeroBannerManager() {
 
   return (
     <div className="space-y-6">
-      <div className="panel space-y-4">
+      <div className="data-panel space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">Live slideable hero preview</h2>
@@ -198,7 +198,7 @@ export function HeroBannerManager() {
         )}
       </div>
 
-      <div className="panel">
+      <div className="data-panel">
         <div className="flex items-center justify-between gap-3 mb-4">
           <h3 className="text-sm font-bold">All hero slides ({heroSlides.length})</h3>
           <Link
@@ -532,7 +532,7 @@ export function PagesManager() {
   };
 
   return (
-    <div className="panel space-y-4">
+    <div className="data-panel space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs">
           {(["All", "Published", "Draft"] as const).map((tab) => {
@@ -550,20 +550,20 @@ export function PagesManager() {
             );
           })}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <div className="relative">
             <Search
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
             />
             <input
-              className="!pl-8 !py-1.5 text-xs w-52"
+              className="!pl-8 !py-1.5 h-9 text-xs w-56"
               placeholder="Search pages..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <Button size="sm" onClick={openCreate}>
+          <Button size="sm" className="h-9" onClick={openCreate}>
             <Plus size={14} />
             Add new page
           </Button>
@@ -571,26 +571,28 @@ export function PagesManager() {
       </div>
 
       <div className="table-wrap">
-        <table className="table">
+        <table className="data-table">
           <thead>
             <tr>
-              <th>Title</th>
-              <th>URL Slug</th>
-              <th>Template</th>
-              <th>Status</th>
-              <th>Updated</th>
-              <th className="text-right">Actions</th>
+              <th>TITLE</th>
+              <th>URL SLUG</th>
+              <th>TEMPLATE</th>
+              <th>STATUS</th>
+              <th>UPDATED</th>
+              <th className="text-right">ACTIONS</th>
             </tr>
           </thead>
           <tbody>
             {visible.map((page) => (
               <tr key={page.id}>
-                <td>
-                  <strong className="block">{page.title}</strong>
-                  <span className="text-[11px] text-muted-foreground">{page.excerpt}</span>
+                <td className="whitespace-normal max-w-sm">
+                  <strong className="block font-medium text-foreground">{page.title}</strong>
+                  <span className="block text-[11px] text-muted-foreground mt-1">
+                    {page.excerpt}
+                  </span>
                 </td>
-                <td className="font-mono text-xs">/pages/{page.slug}</td>
-                <td>{page.template}</td>
+                <td className="font-mono text-[11px] text-muted-foreground">/pages/{page.slug}</td>
+                <td className="text-muted-foreground">{page.template}</td>
                 <td>
                   <button
                     type="button"

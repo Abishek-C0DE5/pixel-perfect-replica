@@ -180,6 +180,7 @@ export function DeliveryDashboardView({ section }: { section: string }) {
   const { orders, setOrders } = useDemo();
   const [online, setOnline] = useState(true);
   const [step, setStep] = useState(2);
+  const [reviewFilter, setReviewFilter] = useState<"all" | 5 | 4>("all");
   const [partner, setPartner] = useState({
     name: "Rajan Shrestha",
     phone: "9801122334",
@@ -494,28 +495,180 @@ export function DeliveryDashboardView({ section }: { section: string }) {
           </div>
         </div>
       ) : section === "reviews" ? (
-        <div className="data-panel space-y-4">
-          <h3 className="text-base">Customer feedback (4.9 ★)</h3>
-          {[
-            [
-              "Abishek S.",
-              "Right on time and super polite. Produce arrived cool and intact!",
-              "Nov 28",
-            ],
-            ["Sita K.", "Careful handling of eggs and bakery items. Thank you!", "Nov 27"],
-            ["Aarav S.", "Quick delivery even during evening traffic.", "Nov 25"],
-          ].map(([name, comment, date]) => (
-            <div className="record-card" key={String(name)}>
-              <div className="flex justify-between items-center">
-                <strong className="text-sm">{String(name)}</strong>
-                <span className="text-warning text-xs">★★★★★</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2 leading-6">{String(comment)}</p>
-              <span className="block text-[10px] text-muted-foreground mt-2">
-                {String(date)}, 2026
+        <div className="grid lg:grid-cols-[300px_1fr] gap-6 items-start">
+          <div className="data-panel space-y-5">
+            <div>
+              <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                Overall rating
               </span>
+              <div className="flex items-baseline gap-2.5 mt-2">
+                <strong className="text-4xl font-bold leading-none">4.9</strong>
+                <div className="flex items-center gap-0.5 text-warning">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} size={14} className="fill-current" />
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">Based on 148 deliveries</p>
             </div>
-          ))}
+
+            <div className="space-y-2 pt-4 border-t border-border">
+              {[
+                [5, 136, 92],
+                [4, 9, 6],
+                [3, 3, 2],
+                [2, 0, 0],
+                [1, 0, 0],
+              ].map(([stars, count, pct]) => (
+                <div key={stars} className="flex items-center gap-2.5 text-xs">
+                  <span className="w-7 text-muted-foreground tabular-nums">{stars}★</span>
+                  <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="w-7 text-right text-[11px] text-muted-foreground tabular-nums">
+                    {count}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-4 border-t border-border">
+              <p className="text-xs font-medium mb-2.5">Top compliments</p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  "On time (64)",
+                  "Careful handling (48)",
+                  "Polite (39)",
+                  "Cold-pack intact (27)",
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-[11px] px-2.5 py-1 rounded-md bg-muted text-muted-foreground"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="data-panel">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+              <div>
+                <h3 className="text-base">Recent feedback</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Verified ratings from completed drop-offs
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    ["all", "All"],
+                    [5, "5★"],
+                    [4, "4★"],
+                  ] as const
+                ).map(([val, label]) => (
+                  <Button
+                    key={String(val)}
+                    size="sm"
+                    variant={reviewFilter === val ? "default" : "outline"}
+                    className="h-8 px-3 text-xs"
+                    onClick={() => setReviewFilter(val)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <div className="divide-y divide-border">
+              {[
+                {
+                  id: "DV-10482",
+                  initials: "AS",
+                  name: "Abishek S.",
+                  area: "Lazimpat",
+                  rating: 5,
+                  tag: "On time",
+                  date: "Nov 28, 2026",
+                  comment: "Right on time and super polite. Produce arrived cool and intact.",
+                },
+                {
+                  id: "DV-10475",
+                  initials: "SK",
+                  name: "Sita K.",
+                  area: "Baluwatar",
+                  rating: 5,
+                  tag: "Careful handling",
+                  date: "Nov 27, 2026",
+                  comment:
+                    "Careful handling of eggs and bakery items. Everything arrived unbroken.",
+                },
+                {
+                  id: "DV-10468",
+                  initials: "AS",
+                  name: "Aarav S.",
+                  area: "Panipokhari",
+                  rating: 5,
+                  tag: "Fast delivery",
+                  date: "Nov 25, 2026",
+                  comment: "Quick delivery even during evening traffic.",
+                },
+                {
+                  id: "DV-10459",
+                  initials: "PT",
+                  name: "Priya T.",
+                  area: "Maharajgunj",
+                  rating: 4,
+                  tag: "Polite",
+                  date: "Nov 23, 2026",
+                  comment: "Called ahead before arriving and left the bag neatly at the gate.",
+                },
+              ]
+                .filter((r) => reviewFilter === "all" || r.rating === reviewFilter)
+                .map((r) => (
+                  <div key={r.id} className="py-5 first:pt-4 last:pb-1">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="h-9 w-9 rounded-full bg-secondary text-primary text-xs font-semibold grid place-items-center shrink-0">
+                          {r.initials}
+                        </span>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <strong className="text-sm font-semibold">{r.name}</strong>
+                            <span className="text-[11px] text-muted-foreground">
+                              {r.id} · {r.area}
+                            </span>
+                          </div>
+                          <span className="block text-[11px] text-muted-foreground mt-0.5">
+                            {r.date}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-0.5 text-warning shrink-0 pt-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            size={13}
+                            className={
+                              i < r.rating ? "fill-current" : "text-border fill-transparent"
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-[13px] text-foreground/85 leading-relaxed mt-3 pl-12">
+                      {r.comment}
+                    </p>
+                    <div className="mt-2.5 pl-12">
+                      <span className="inline-block text-[11px] px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                        {r.tag}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
         </div>
       ) : (
         <div className="data-panel max-w-xl">

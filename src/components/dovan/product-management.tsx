@@ -13,6 +13,13 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Modal, Status } from "./shared";
 import { useDemo } from "@/lib/dovan/store";
 import { categories, money, type Product } from "@/lib/dovan/catalog";
@@ -123,19 +130,11 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
         </label>
         <label className="form-field">
           Brand
-          <input
-            name="brand"
-            defaultValue={product?.brand}
-            placeholder="e.g. Dovan Fresh"
-          />
+          <input name="brand" defaultValue={product?.brand} placeholder="e.g. Dovan Fresh" />
         </label>
         <label className="form-field">
           Origin
-          <input
-            name="origin"
-            defaultValue={product?.origin}
-            placeholder="e.g. Kavre, Nepal"
-          />
+          <input name="origin" defaultValue={product?.origin} placeholder="e.g. Kavre, Nepal" />
         </label>
         <label className="form-field">
           Storage
@@ -147,11 +146,7 @@ export function ProductForm({ product, done }: { product?: Product; done: () => 
         </label>
         <label className="form-field">
           Shelf life
-          <input
-            name="shelfLife"
-            defaultValue={product?.shelfLife}
-            placeholder="e.g. 5–7 days"
-          />
+          <input name="shelfLife" defaultValue={product?.shelfLife} placeholder="e.g. 5–7 days" />
         </label>
         <label className="form-field md:col-span-2">
           Return policy
@@ -256,21 +251,36 @@ export function ProductManagement({
               setPage(1);
             }}
           />
-          <div className="flex gap-3">
-            <select
-              aria-label="Product status filter"
+          <div className="flex items-center gap-3">
+            <Select
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
+              onValueChange={(value) => {
+                setStatus(value);
                 setPage(1);
               }}
             >
-              <option>All statuses</option>
-              <option>Approved</option>
-              <option>Pending</option>
-              <option>Rejected</option>
-            </select>
-            <Button onClick={() => setAdding(true)}>
+              <SelectTrigger
+                aria-label="Product status filter"
+                className="h-10 w-[160px] bg-background text-xs"
+              >
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All statuses" className="text-xs">
+                  All statuses
+                </SelectItem>
+                <SelectItem value="Approved" className="text-xs">
+                  Approved
+                </SelectItem>
+                <SelectItem value="Pending" className="text-xs">
+                  Pending
+                </SelectItem>
+                <SelectItem value="Rejected" className="text-xs">
+                  Rejected
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <Button className="h-10" onClick={() => setAdding(true)}>
               <Plus />
               Add product
             </Button>
@@ -381,10 +391,7 @@ export function ProductManagement({
             </div>
           )}
         </div>
-        <div className="flex justify-between items-center border-t border-border pt-5 mt-3 text-[11px] text-muted-foreground">
-          <span>
-            {filtered.length} products · Page {page}
-          </span>
+        <div className="flex justify-end items-center border-t border-border pt-5 mt-3 text-[11px] text-muted-foreground">
           <div className="flex gap-2">
             <Button
               variant="outline"

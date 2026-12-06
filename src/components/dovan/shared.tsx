@@ -30,6 +30,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -81,27 +88,34 @@ export function RoleSwitcher() {
         : "Customer";
 
   return (
-    <div className="flex items-center gap-1">
-      <span className="text-[10px] opacity-70">Demo:</span>
-      <select
-        className="role-select"
-        aria-label="Demo role"
-        value={role}
-        onChange={(e) => {
-          const r = e.target.value;
-          setRole(r);
-          if (r === "Customer") router.push("/");
-          else if (r === "Admin") router.push("/admin/overview");
-          else if (r === "Seller") router.push("/seller/overview");
-          else router.push("/delivery/overview");
-        }}
-      >
-        <option>Customer</option>
-        <option>Admin</option>
-        <option>Seller</option>
-        <option>Delivery</option>
-      </select>
-    </div>
+    <Select
+      value={role}
+      onValueChange={(r) => {
+        setRole(r);
+        if (r === "Customer") router.push("/");
+        else if (r === "Admin") router.push("/admin/overview");
+        else if (r === "Seller") router.push("/seller/overview");
+        else router.push("/delivery/overview");
+      }}
+    >
+      <SelectTrigger aria-label="Switch workspace" className="h-8 w-[114px] bg-background text-xs">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end">
+        <SelectItem value="Customer" className="text-xs">
+          Customer
+        </SelectItem>
+        <SelectItem value="Admin" className="text-xs">
+          Admin
+        </SelectItem>
+        <SelectItem value="Seller" className="text-xs">
+          Seller
+        </SelectItem>
+        <SelectItem value="Delivery" className="text-xs">
+          Delivery
+        </SelectItem>
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -236,126 +250,126 @@ export function Header() {
                 >
                   <Search size={21} />
                 </button>
-            <div className="relative">
-              <button
-                type="button"
-                className="header-action cursor-pointer"
-                aria-label="Notifications"
-                onClick={() => {
-                  setNotificationsOpen(!notificationsOpen);
-                  setAccountOpen(false);
-                }}
-              >
-                <span className="relative inline-flex shrink-0">
-                  <Bell size={21} />
-                  {unreadNotifications.length > 0 && (
-                    <b className="counter">{unreadNotifications.length}</b>
-                  )}
-                </span>
-              </button>
-              {notificationsOpen && (
-                <div className="absolute right-0 top-10 z-50 w-64 border border-border bg-background p-3 rounded-md shadow-sm">
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
-                    <strong className="text-xs">Notifications</strong>
-                    {unreadNotifications.length > 0 && (
-                      <button
-                        type="button"
-                        className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
-                        onClick={() => setUnreadNotifications([])}
+                <div className="relative">
+                  <button
+                    type="button"
+                    className="header-action cursor-pointer"
+                    aria-label="Notifications"
+                    onClick={() => {
+                      setNotificationsOpen(!notificationsOpen);
+                      setAccountOpen(false);
+                    }}
+                  >
+                    <span className="relative inline-flex shrink-0">
+                      <Bell size={21} />
+                      {unreadNotifications.length > 0 && (
+                        <b className="counter">{unreadNotifications.length}</b>
+                      )}
+                    </span>
+                  </button>
+                  {notificationsOpen && (
+                    <div className="absolute right-0 top-10 z-50 w-64 border border-border bg-background p-3 rounded-md shadow-sm">
+                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
+                        <strong className="text-xs">Notifications</strong>
+                        {unreadNotifications.length > 0 && (
+                          <button
+                            type="button"
+                            className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+                            onClick={() => setUnreadNotifications([])}
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                      {unreadNotifications.length ? (
+                        <div className="space-y-1 mb-2">
+                          {unreadNotifications.map((item) => (
+                            <Link
+                              key={item.id}
+                              href="/account/notifications"
+                              className="block p-2 rounded hover:bg-muted"
+                              onClick={() => setNotificationsOpen(false)}
+                            >
+                              <p className="text-xs font-medium">{item.title}</p>
+                              <span className="text-[10px] text-muted-foreground">{item.time}</span>
+                            </Link>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground py-3 text-center">
+                          You&apos;re all caught up.
+                        </p>
+                      )}
+                      <Link
+                        href="/account/notifications"
+                        className="block text-center text-xs font-medium pt-2 border-t border-border hover:opacity-75"
+                        onClick={() => setNotificationsOpen(false)}
                       >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                  {unreadNotifications.length ? (
-                    <div className="space-y-1 mb-2">
-                      {unreadNotifications.map((item) => (
-                        <Link
-                          key={item.id}
-                          href="/account/notifications"
-                          className="block p-2 rounded hover:bg-muted"
-                          onClick={() => setNotificationsOpen(false)}
-                        >
-                          <p className="text-xs font-medium">{item.title}</p>
-                          <span className="text-[10px] text-muted-foreground">{item.time}</span>
-                        </Link>
-                      ))}
+                        View all notifications
+                      </Link>
                     </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground py-3 text-center">
-                      You&apos;re all caught up.
-                    </p>
                   )}
-                  <Link
-                    href="/account/notifications"
-                    className="block text-center text-xs font-medium pt-2 border-t border-border hover:opacity-75"
-                    onClick={() => setNotificationsOpen(false)}
-                  >
-                    View all notifications
-                  </Link>
                 </div>
-              )}
-            </div>
-            <button
-              type="button"
-              className="header-action cursor-pointer"
-              aria-label="Shopping cart"
-              onClick={() => {
-                setAccountOpen(false);
-                setNotificationsOpen(false);
-                setCartOpen(true);
-              }}
-            >
-              <span className="relative inline-flex shrink-0">
-                <ShoppingCart size={21} />
-                {totalItems > 0 && <b className="counter">{totalItems}</b>}
-              </span>
-            </button>
-            <div className="relative">
-              <button
-                type="button"
-                className="header-action account cursor-pointer"
-                aria-label="My account"
-                onClick={() => {
-                  setAccountOpen(!accountOpen);
-                  setNotificationsOpen(false);
-                }}
-              >
-                <UserRound size={21} />
-                <span className="label text-left">
-                  <span className="block text-[10px] font-normal text-muted-foreground">
-                    Hello, {profile.name.split(" ")[0] || "there"}
+                <button
+                  type="button"
+                  className="header-action cursor-pointer"
+                  aria-label="Shopping cart"
+                  onClick={() => {
+                    setAccountOpen(false);
+                    setNotificationsOpen(false);
+                    setCartOpen(true);
+                  }}
+                >
+                  <span className="relative inline-flex shrink-0">
+                    <ShoppingCart size={21} />
+                    {totalItems > 0 && <b className="counter">{totalItems}</b>}
                   </span>
-                  <span className="text-xs font-medium">My account</span>
-                </span>
-              </button>
-              {accountOpen && (
-                <div className="absolute right-0 top-10 z-50 w-44 border border-border bg-background p-2 rounded-md shadow-sm">
-                  <Link
-                    href="/account/profile"
-                    className="block p-2 text-xs rounded hover:bg-muted"
-                    onClick={() => setAccountOpen(false)}
+                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    className="header-action account cursor-pointer"
+                    aria-label="My account"
+                    onClick={() => {
+                      setAccountOpen(!accountOpen);
+                      setNotificationsOpen(false);
+                    }}
                   >
-                    My profile
-                  </Link>
-                  <Link
-                    href="/account/orders"
-                    className="block p-2 text-xs rounded hover:bg-muted"
-                    onClick={() => setAccountOpen(false)}
-                  >
-                    My orders
-                  </Link>
-                  <Link
-                    href="/account/rewards"
-                    className="block p-2 text-xs rounded hover:bg-muted"
-                    onClick={() => setAccountOpen(false)}
-                  >
-                    Rewards & points
-                  </Link>
+                    <UserRound size={21} />
+                    <span className="label text-left">
+                      <span className="block text-[10px] font-normal text-muted-foreground">
+                        Hello, {profile.name.split(" ")[0] || "there"}
+                      </span>
+                      <span className="text-xs font-medium">My account</span>
+                    </span>
+                  </button>
+                  {accountOpen && (
+                    <div className="absolute right-0 top-10 z-50 w-44 border border-border bg-background p-2 rounded-md shadow-sm">
+                      <Link
+                        href="/account/profile"
+                        className="block p-2 text-xs rounded hover:bg-muted"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        My profile
+                      </Link>
+                      <Link
+                        href="/account/orders"
+                        className="block p-2 text-xs rounded hover:bg-muted"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        My orders
+                      </Link>
+                      <Link
+                        href="/account/rewards"
+                        className="block p-2 text-xs rounded hover:bg-muted"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        Rewards & points
+                      </Link>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
             </>
           )}
         </div>
@@ -715,7 +729,7 @@ export function Breadcrumb({ items }: { items: string[] }) {
 export function Status({ value }: { value: string }) {
   return (
     <span
-      className={`status ${["Pending", "Preparing", "Assigned", "In transit", "Open", "Pending review"].includes(value) ? "pending" : ""} ${["Rejected", "Cancelled", "Offline"].includes(value) ? "rejected" : ""}`}
+      className={`status ${["Pending", "Preparing", "Assigned", "In transit", "Open", "Pending review", "Draft"].includes(value) ? "pending" : ""} ${["Rejected", "Cancelled", "Offline"].includes(value) ? "rejected" : ""} ${value === "Inactive" ? "inactive" : ""}`}
     >
       <span className="h-1 w-1 rounded-full bg-current" />
       {value}

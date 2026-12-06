@@ -4,12 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  ProductGrid,
-  Empty,
-  shopHref,
-  type ShopSearch,
-} from "@/components/dovan/shared";
+import { ProductGrid, Empty, shopHref, type ShopSearch } from "@/components/dovan/shared";
 import { useDemo } from "@/lib/dovan/store";
 import { categories, money } from "@/lib/dovan/catalog";
 
@@ -195,11 +190,7 @@ export function ShopView() {
               text="Try another category or a wider price range."
             />
           )}
-          <div className="flex justify-between items-center mt-8 text-xs text-muted-foreground">
-            <span>
-              Showing {filtered.length ? (page - 1) * 8 + 1 : 0}–
-              {Math.min(page * 8, filtered.length)} of {filtered.length}
-            </span>
+          <div className="flex justify-end items-center mt-8 text-xs text-muted-foreground">
             <div className="flex gap-2">
               <Button
                 variant="outline"

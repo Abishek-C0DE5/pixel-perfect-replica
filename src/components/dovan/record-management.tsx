@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { Plus, Pencil, Eye, Check, X, Trash2, ArrowRight, ArrowLeft, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Modal, Status } from "./shared";
 import { records, titleOf, type DemoRecord } from "@/lib/dovan/management";
 import { useDemo } from "@/lib/dovan/store";
@@ -55,16 +62,7 @@ export function RecordManagement({ section }: { section: string }) {
   return (
     <>
       <div className="data-panel">
-        <div className="flex justify-between items-center gap-3">
-          <h3 className="text-base">{titleOf(section)}</h3>
-          {!["orders", "audit-logs", "referral-transactions", "customers"].includes(section) && (
-            <Button size="sm" onClick={() => setAdding(true)}>
-              <Plus />
-              {section === "notifications" ? "New notification" : "Add new"}
-            </Button>
-          )}
-        </div>
-        <div className="table-tools">
+        <div className="table-tools mt-0">
           <input
             placeholder={`Search ${titleOf(section).toLowerCase()}...`}
             aria-label="Search records"
@@ -74,19 +72,38 @@ export function RecordManagement({ section }: { section: string }) {
               setPage(1);
             }}
           />
-          <select
-            aria-label="Filter record status"
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option>All statuses</option>
-            {statuses.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          <div className="flex items-center gap-3">
+            <Select
+              value={filter}
+              onValueChange={(value) => {
+                setFilter(value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger
+                aria-label="Filter record status"
+                className="h-10 w-[160px] bg-background text-xs"
+              >
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All statuses" className="text-xs">
+                  All statuses
+                </SelectItem>
+                {statuses.map((s) => (
+                  <SelectItem key={s} value={s} className="text-xs">
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!["orders", "audit-logs", "referral-transactions", "customers"].includes(section) && (
+              <Button className="h-10" onClick={() => setAdding(true)}>
+                <Plus />
+                {section === "notifications" ? "New notification" : "Add new"}
+              </Button>
+            )}
+          </div>
         </div>
         <div className="table-wrap">
           <table className="data-table">
@@ -176,10 +193,7 @@ export function RecordManagement({ section }: { section: string }) {
             </p>
           )}
         </div>
-        <div className="flex justify-between mt-5 pt-4 border-t border-border text-[11px] text-muted-foreground">
-          <span>
-            {results.length} demo records · Page {page}
-          </span>
+        <div className="flex justify-end mt-5 pt-4 border-t border-border text-[11px] text-muted-foreground">
           <div className="flex gap-2">
             <Button
               variant="outline"

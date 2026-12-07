@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, Lock, Pencil } from "lucide-react";
+import { ChevronRight, Lock, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROMO_OFFERS, useDemo } from "@/lib/dovan/store";
 
@@ -21,26 +21,9 @@ export function PersonalInfoSection() {
 
   return (
     <div className="max-w-2xl space-y-5 pb-8">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-border">
-        <Link
-          href="/account/profile"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-primary transition-colors"
-        >
-          <ArrowLeft size={15} />
-          Back to Account
-        </Link>
-        <Button asChild size="sm">
-          <Link href="/account/edit-profile">
-            <Pencil size={13} />
-            Edit
-          </Link>
-        </Button>
-      </div>
-
       {/* Profile Overview Card */}
       <div className="rounded-2xl border border-border bg-white p-4 sm:p-5">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-start gap-3.5">
           {profile.avatarUrl ? (
             <img
               src={profile.avatarUrl}
@@ -53,8 +36,18 @@ export function PersonalInfoSection() {
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold text-foreground truncate">{profile.name}</h2>
-            <p className="text-xs text-muted-foreground truncate mt-0.5">@{username}</p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-foreground truncate">{profile.name}</h2>
+                <p className="text-xs text-muted-foreground truncate mt-0.5">@{username}</p>
+              </div>
+              <Button asChild size="sm" className="shrink-0">
+                <Link href="/account/edit-profile">
+                  <Pencil size={13} />
+                  Edit
+                </Link>
+              </Button>
+            </div>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary text-primary text-[10.5px] font-semibold mt-2">
               Member since Nov 2026
             </span>

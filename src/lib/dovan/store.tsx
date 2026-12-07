@@ -164,6 +164,8 @@ const initialProfile: DemoProfile = {
   phone: "9841234567",
   username: "abishek.stha",
   gender: "Prefer not to say",
+  avatarUrl:
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&q=80",
 };
 
 type Store = {
@@ -228,7 +230,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(v.products)) setProducts(v.products);
         if (Array.isArray(v.heroSlides) && v.heroSlides.length > 0) setHeroSlides(v.heroSlides);
         if (Array.isArray(v.pages)) setPages(v.pages);
-        if (v.profile && typeof v.profile.name === "string") setProfile(v.profile);
+        if (v.profile && typeof v.profile.name === "string") {
+          setProfile({ ...initialProfile, ...v.profile });
+        }
         if (Array.isArray(v.addresses)) setAddresses(v.addresses);
         if (Array.isArray(v.productQuestions)) setProductQuestions(v.productQuestions);
         if (v.location) setLocation(v.location);

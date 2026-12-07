@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowLeft, Camera, Check, Trash2 } from "lucide-react";
+import { Camera, Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "@/lib/dovan/store";
 
@@ -86,7 +85,7 @@ export function EditProfileSection() {
       gender,
       email: trimmedEmail,
       phone: cleanPhone,
-      ...(avatarUrl ? { avatarUrl } : {}),
+      avatarUrl: avatarUrl || "",
     });
     setLocation(city);
     router.push("/account/personal-info");
@@ -94,16 +93,6 @@ export function EditProfileSection() {
 
   return (
     <div className="max-w-2xl space-y-6 pb-8">
-      <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
-        <Link
-          href="/account/personal-info"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-foreground hover:text-primary transition-colors"
-        >
-          <ArrowLeft size={15} />
-          Back to Personal Information
-        </Link>
-      </div>
-
       <form className="space-y-6" noValidate onSubmit={handleSubmit}>
         {/* Profile Picture */}
         <div className="rounded-xl border border-border bg-white p-4 sm:p-5 flex flex-wrap items-center gap-4">

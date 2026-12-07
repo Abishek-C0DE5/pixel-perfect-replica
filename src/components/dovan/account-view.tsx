@@ -238,24 +238,25 @@ export function AccountView({ section }: { section: string }) {
         </aside>
 
         <section className="pb-4 md:pb-0">
-          {section !== "profile" && (
-            <div className="md:hidden flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-border/70">
-              <Link
-                href="/account/profile"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary py-1.5 pr-2 active:opacity-75"
-              >
-                <ArrowLeft size={15} />
-                Back to My account
-              </Link>
-              <span className="text-[11px] font-medium text-muted-foreground truncate">
-                {profile.name}
-              </span>
-            </div>
-          )}
           <div className={section === "profile" ? "hidden md:block" : undefined}>
-            <h1 className="page-title !text-xl md:!text-[32px]">
-              {accountSectionLabels[section] ?? "My account"}
-            </h1>
+            <div className="flex items-center gap-2 mb-2">
+              {section !== "profile" && (
+                <Link
+                  href={section === "edit-profile" ? "/account/personal-info" : "/account/profile"}
+                  aria-label={
+                    section === "edit-profile"
+                      ? "Back to Personal Information"
+                      : "Back to My account"
+                  }
+                  className="md:hidden inline-flex items-center justify-center w-8 h-8 -ml-1.5 rounded-full text-foreground hover:bg-muted active:scale-95 transition-all shrink-0"
+                >
+                  <ArrowLeft size={20} />
+                </Link>
+              )}
+              <h1 className="page-title !mb-0 !text-xl md:!text-[32px] leading-tight">
+                {accountSectionLabels[section] ?? "My account"}
+              </h1>
+            </div>
             <p className="page-subtitle mb-4 md:mb-5">
               {section === "favorites"
                 ? "A little collection of the things you love."

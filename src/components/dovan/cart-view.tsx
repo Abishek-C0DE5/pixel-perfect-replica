@@ -199,7 +199,7 @@ export function CartView() {
                     >
                       <Link
                         href={`/product/${p.id}`}
-                        className="w-[74px] h-[74px] rounded-xl bg-white border border-border/60 p-1.5 flex items-center justify-center shrink-0"
+                        className="w-[74px] h-[74px] flex items-center justify-center shrink-0"
                       >
                         <img
                           src={productImages[p.image]}

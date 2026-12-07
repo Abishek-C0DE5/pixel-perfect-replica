@@ -420,7 +420,7 @@ export function ProductManagement({
                   alt={p.name}
                   width={44}
                   height={44}
-                  className="w-11 h-11 rounded-lg object-contain border border-border/60 p-1 shrink-0 bg-white"
+                  className="w-11 h-11 object-contain shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">

@@ -363,7 +363,7 @@ export function Header() {
                       <img
                         src={productImages[p.image]}
                         alt={p.name}
-                        className="w-16 h-16 object-contain rounded-md bg-muted p-1"
+                        className="w-16 h-16 object-contain"
                         width={64}
                         height={64}
                       />

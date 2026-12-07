@@ -539,9 +539,9 @@ export function PagesManager() {
           <h1>Pages</h1>
           <p>{adminSectionMeta["pages"]?.description}</p>
         </div>
-        <div className="admin-header-controls">
-          <div className="admin-toolbar-search !w-[220px] !flex-none">
-            <Search size={14} />
+        <div className="admin-header-controls !flex !flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="admin-toolbar-search flex-1 min-w-[140px] max-w-[210px] md:!w-[220px] md:!flex-none !h-8 md:!h-9">
+            <Search size={13} />
             <input
               placeholder="Search pages or slugs..."
               aria-label="Search CMS pages"
@@ -549,8 +549,8 @@ export function PagesManager() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <Button size="sm" className="h-9 shrink-0" onClick={openCreate}>
-            <Plus size={14} />
+          <Button size="sm" className="h-8 px-2.5 text-xs w-fit shrink-0" onClick={openCreate}>
+            <Plus size={13} />
             Add new page
           </Button>
         </div>

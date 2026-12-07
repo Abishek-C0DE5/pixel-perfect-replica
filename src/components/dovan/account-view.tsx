@@ -31,7 +31,11 @@ import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ProductGrid, Empty, Modal, Status } from "@/components/dovan/shared";
+import { MobileAccountHub } from "@/components/dovan/mobile-account-hub";
 import { AddressModal } from "@/components/dovan/address-modal";
+import { EditProfileSection } from "@/components/dovan/edit-profile-section";
+import { PersonalInfoSection } from "@/components/dovan/personal-info-section";
+import { accountSectionLabels } from "@/lib/dovan/meta";
 import {
   LiveChatContent,
   NewTicketContent,
@@ -43,6 +47,7 @@ import {
 import { productImages } from "@/components/dovan/images";
 import { useDemo, PROMO_OFFERS, type SavedAddress } from "@/lib/dovan/store";
 import { money, type DemoOrder } from "@/lib/dovan/catalog";
+import { downloadOrderReceiptPdf } from "@/lib/dovan/receipt-pdf";
 
 export const accountPages = [
   ["profile", "My profile", UserRound],
@@ -63,21 +68,15 @@ export function AccountView({ section }: { section: string }) {
     orders,
     points,
     profile,
-    setProfile,
     addresses,
     setAddresses,
     location,
-    setLocation,
     add,
     appliedPromo,
     setAppliedPromo,
     claimedBonusCodes,
     applyPromo,
   } = useDemo();
-  const [promoInput, setPromoInput] = useState("");
-  const [draftProfile, setDraftProfile] = useState(profile);
-  const [draftLocation, setDraftLocation] = useState(location);
-  const [editingProfile, setEditingProfile] = useState(false);
   const [editingPassword, setEditingPassword] = useState(false);
   const [passwordUpdatedAt, setPasswordUpdatedAt] = useState("Nov 2026");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -201,42 +200,36 @@ export function AccountView({ section }: { section: string }) {
     <main className="container-dovan">
       <div className={`support-split-shell ${activeSupportPanel ? "is-chat-open" : ""}`}>
         <div className="support-split-main">
-          <div className="account-layout">
-        <aside>
+          <div className={`account-layout ${section === "profile" ? "max-md:!mt-0 max-md:!pb-0" : ""}`}>
+        <aside className="hidden md:block">
           <div className="account-sidebar-user flex gap-3.5 items-center pb-5 mb-4 border-b border-border">
-            <span className="w-12 h-12 rounded-full bg-secondary text-primary grid place-items-center text-base font-bold shrink-0">
-              {initials}
-            </span>
+            {profile.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                className="w-12 h-12 rounded-full object-cover border border-border shrink-0"
+              />
+            ) : (
+              <span className="w-12 h-12 rounded-full bg-secondary text-primary grid place-items-center text-base font-bold shrink-0">
+                {initials}
+              </span>
+            )}
             <div>
               <strong className="text-base font-bold text-foreground block">{profile.name}</strong>
-              <p className="text-xs text-muted-foreground mt-0.5">Dovan community member</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                @{profile.username ?? profile.name.toLowerCase().replace(/\s+/g, ".")}
+              </p>
             </div>
           </div>
           <nav className="account-nav">
-            {accountPages.map(([id, label, Icon]) => (
-              <Link href={`/account/${id}`} className={section === id ? "active" : ""} key={id}>
-                <Icon size={17} />
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <nav
-            aria-label="Account sections"
-            className="flex md:hidden w-full max-w-full gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
             {accountPages.map(([id, label, Icon]) => {
-              const active = section === id;
+              const isActive =
+                section === id ||
+                (id === "profile" &&
+                  (section === "personal-info" || section === "edit-profile"));
               return (
-                <Link
-                  key={id}
-                  href={`/account/${id}`}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium shrink-0 transition-colors ${
-                    active
-                      ? "bg-secondary text-primary border-primary/25 font-semibold"
-                      : "bg-background text-muted-foreground border-border hover:text-foreground"
-                  }`}
-                >
-                  <Icon size={13} />
+                <Link href={`/account/${id}`} className={isActive ? "active" : ""} key={id}>
+                  <Icon size={17} />
                   {label}
                 </Link>
               );
@@ -244,17 +237,37 @@ export function AccountView({ section }: { section: string }) {
           </nav>
         </aside>
 
-        <section>
-          <h1 className="page-title !text-xl md:!text-[32px]">
-            {accountPages.find((p) => p[0] === section)?.[1] ?? "My account"}
-          </h1>
-          <p className="page-subtitle mb-4 md:mb-5">
-            {section === "favorites"
-              ? "A little collection of the things you love."
-              : section === "rewards"
-                ? "Exclusive promo codes, seasonal deals, and member offers."
-                : "Your everyday details, all in one place."}
-          </p>
+        <section className="pb-4 md:pb-0">
+          {section !== "profile" && (
+            <div className="md:hidden flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-border/70">
+              <Link
+                href="/account/profile"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary py-1.5 pr-2 active:opacity-75"
+              >
+                <ArrowLeft size={15} />
+                Back to My account
+              </Link>
+              <span className="text-[11px] font-medium text-muted-foreground truncate">
+                {profile.name}
+              </span>
+            </div>
+          )}
+          <div className={section === "profile" ? "hidden md:block" : undefined}>
+            <h1 className="page-title !text-xl md:!text-[32px]">
+              {accountSectionLabels[section] ?? "My account"}
+            </h1>
+            <p className="page-subtitle mb-4 md:mb-5">
+              {section === "favorites"
+                ? "A little collection of the things you love."
+                : section === "rewards"
+                  ? "Exclusive promo codes, seasonal deals, and member offers."
+                  : section === "edit-profile"
+                    ? "Update your photo, basic details, and contact info."
+                    : section === "personal-info"
+                      ? "Your profile details, contact information, and account stats."
+                      : "Your everyday details, all in one place."}
+            </p>
+          </div>
 
           {section === "orders" && (
             <div className="tabs !mt-0 !mb-5 shrink-0">
@@ -273,12 +286,22 @@ export function AccountView({ section }: { section: string }) {
 
           <div className="account-scroll">
             {section === "profile" ? (
-              <div className="space-y-6 md:space-y-8">
+              <>
+                <MobileAccountHub />
+                <div className="hidden md:block space-y-6 md:space-y-8">
                 <div className="pb-5 md:pb-6 border-b border-border flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                    <span className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-secondary text-primary grid place-items-center text-base md:text-xl font-bold shrink-0">
-                      {initials}
-                    </span>
+                    {profile.avatarUrl ? (
+                      <img
+                        src={profile.avatarUrl}
+                        alt={profile.name}
+                        className="w-12 h-12 md:w-16 md:h-16 rounded-full object-cover border border-border shrink-0"
+                      />
+                    ) : (
+                      <span className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-secondary text-primary grid place-items-center text-base md:text-xl font-bold shrink-0">
+                        {initials}
+                      </span>
+                    )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base md:text-xl font-bold text-foreground truncate">
@@ -289,18 +312,24 @@ export function AccountView({ section }: { section: string }) {
                         </span>
                       </div>
                       <p className="text-xs md:text-sm text-muted-foreground mt-0.5 truncate">
+                        @{profile.username ?? profile.name.toLowerCase().replace(/\s+/g, ".")} ·{" "}
                         {profile.email}
                         <span className="hidden sm:inline"> · {profile.phone}</span>
                       </p>
                     </div>
                   </div>
-                  <Button asChild variant="outline" size="sm" className="shrink-0">
-                    <Link href="/account/settings">
-                      <Pencil size={13} />
-                      <span className="hidden sm:inline">Edit profile</span>
-                      <span className="sm:hidden">Edit</span>
-                    </Link>
-                  </Button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+                      <Link href="/account/personal-info">Personal info</Link>
+                    </Button>
+                    <Button asChild size="sm">
+                      <Link href="/account/edit-profile">
+                        <Pencil size={13} />
+                        <span className="hidden sm:inline">Edit profile</span>
+                        <span className="sm:hidden">Edit</span>
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 pb-6 md:pb-8 border-b border-border">
@@ -467,12 +496,14 @@ export function AccountView({ section }: { section: string }) {
                   </div>
                 </div>
               </div>
+              </>
             ) : section === "addresses" ? (
               <>
-                <div className="flex justify-between mb-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <p className="text-xs text-muted-foreground">Your favorite delivery spots.</p>
                   <Button
                     size="sm"
+                    className="w-full sm:w-auto"
                     onClick={() => {
                       setEditingAddress(null);
                       setAddressModalOpen(true);
@@ -485,29 +516,30 @@ export function AccountView({ section }: { section: string }) {
                 {addresses.map((a, idx) => (
                   <div key={a.id} className="record-card">
                     <div className="flex justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-3">
-                          <MapPin size={17} className="text-primary" />
-                          <h3>{a.label}</h3>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                          <MapPin size={17} className="text-primary shrink-0" />
+                          <h3 className="truncate">{a.label}</h3>
                           {idx === 0 && <span className="status">Default</span>}
                         </div>
-                        <p className="text-sm mt-4">{a.name}</p>
-                        <p className="text-xs text-muted-foreground mt-2">{a.address}</p>
+                        <p className="text-sm mt-3 sm:mt-4 break-words">{a.name}</p>
+                        <p className="text-xs text-muted-foreground mt-2 break-words">{a.address}</p>
                         <p className="text-xs text-muted-foreground mt-2">{a.phone}</p>
                         {idx !== 0 && (
-                          <button
+                          <Button
                             type="button"
-                            className="text-xs font-semibold text-primary mt-3"
+                            size="sm"
+                            className="mt-4 w-full sm:w-auto"
                             onClick={() => {
                               setAddresses((old) => [a, ...old.filter((x) => x.id !== a.id)]);
                               toast.success(`${a.label} set as default.`);
                             }}
                           >
                             Set as default
-                          </button>
+                          </Button>
                         )}
                       </div>
-                      <div className="flex items-start gap-1">
+                      <div className="flex items-start gap-1 shrink-0">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -667,7 +699,7 @@ export function AccountView({ section }: { section: string }) {
                     {order && (
                       <div className="lg:col-span-7 lg:sticky lg:top-0 min-w-0 space-y-4 animate-in slide-in-from-right-4 fade-in duration-200">
                         <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2.5">
                               <h3 className="text-lg sm:text-xl font-bold text-foreground">
                                 {order.id}
@@ -681,15 +713,16 @@ export function AccountView({ section }: { section: string }) {
                           </div>
                           <button
                             type="button"
-                            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-                            aria-label="Close order details"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer shrink-0"
+                            aria-label="Back to orders list"
                             onClick={() => setOrder(null)}
                           >
-                            <ArrowLeft size={16} />
+                            <ArrowLeft size={15} />
+                            <span className="lg:hidden">All orders</span>
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-2 text-xs">
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-xs">
                           {["Confirmed", "Preparing", "Delivered"].map((step, i) => {
                             const currentStep =
                               order.status === "Delivered"
@@ -752,16 +785,16 @@ export function AccountView({ section }: { section: string }) {
                           })}
                         </div>
 
-                        <dl className="space-y-2 pt-3 border-t border-border text-sm">
-                          <div className="flex flex-wrap justify-between gap-2 text-xs">
-                            <dt className="text-muted-foreground">Delivery address</dt>
-                            <dd className="font-medium text-foreground text-right">
+                        <dl className="space-y-2.5 pt-3 border-t border-border text-sm">
+                          <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2 text-xs">
+                            <dt className="text-muted-foreground shrink-0">Delivery address</dt>
+                            <dd className="font-medium text-foreground sm:text-right break-words min-w-0">
                               {order.address}
                             </dd>
                           </div>
-                          <div className="flex flex-wrap justify-between gap-2 text-xs">
-                            <dt className="text-muted-foreground">Payment</dt>
-                            <dd className="font-medium text-foreground text-right">
+                          <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-2 text-xs">
+                            <dt className="text-muted-foreground shrink-0">Payment</dt>
+                            <dd className="font-medium text-foreground sm:text-right break-words min-w-0">
                               {order.payment}
                             </dd>
                           </div>
@@ -771,11 +804,12 @@ export function AccountView({ section }: { section: string }) {
                           </div>
                         </dl>
 
-                        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-1">
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
+                            className="w-full sm:w-auto"
                             onClick={() => {
                               order.items.forEach((item) => add(item.id, item.quantity));
                               toast.success(`Added items from ${order.id} to your cart`);
@@ -787,34 +821,18 @@ export function AccountView({ section }: { section: string }) {
                           <Button
                             type="button"
                             size="sm"
-                            onClick={() => {
-                              const lines = [
-                                `DOVAN RECEIPT | ${order.id}`,
-                                `Date: ${order.date}`,
-                                `Status: ${order.status}`,
-                                `Delivery: ${order.address}`,
-                                `Payment: ${order.payment}`,
-                                "",
-                                "Items:",
-                                ...order.items.map((item) => {
-                                  const p = products.find((x) => x.id === item.id);
-                                  return p
-                                    ? `- ${p.name} (${p.unit}) x${item.quantity}: ${money(p.price * item.quantity)}`
-                                    : `- ${item.id} x${item.quantity}`;
-                                }),
-                                "",
-                                `Total: ${money(order.total)}`,
-                              ];
-                              const blob = new Blob([lines.join("\n")], {
-                                type: "text/plain;charset=utf-8",
-                              });
-                              const url = URL.createObjectURL(blob);
-                              const a = document.createElement("a");
-                              a.href = url;
-                              a.download = `dovan-receipt-${order.id}.txt`;
-                              a.click();
-                              URL.revokeObjectURL(url);
-                              toast.success(`Receipt downloaded for ${order.id}`);
+                            className="w-full sm:w-auto"
+                            onClick={async () => {
+                              try {
+                                await downloadOrderReceiptPdf({
+                                  order,
+                                  products,
+                                  customerName: profile.name,
+                                });
+                                toast.success(`PDF receipt downloaded for ${order.id}`);
+                              } catch {
+                                toast.error("Could not generate PDF receipt. Please try again.");
+                              }
                             }}
                           >
                             <Download size={14} />
@@ -844,12 +862,14 @@ export function AccountView({ section }: { section: string }) {
                 {notifications.map((n) => (
                   <div
                     key={n.id}
-                    className={`record-card flex items-start gap-4 ${!n.read ? "bg-secondary" : ""}`}
+                    className={`record-card flex items-start gap-3 sm:gap-4 ${!n.read ? "bg-secondary" : ""}`}
                   >
-                    <Bell size={19} className="text-primary flex-shrink-0" />
-                    <div className="flex-1">
-                      <h3>{n.title}</h3>
-                      <p className="text-xs text-muted-foreground mt-2 leading-6">{n.text}</p>
+                    <Bell size={19} className="text-primary flex-shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="break-words">{n.title}</h3>
+                      <p className="text-xs text-muted-foreground mt-2 leading-6 break-words">
+                        {n.text}
+                      </p>
                       {!n.read && (
                         <Button
                           variant="link"
@@ -868,6 +888,7 @@ export function AccountView({ section }: { section: string }) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="shrink-0"
                       aria-label="Dismiss notification"
                       onClick={() => setNotifications(notifications.filter((x) => x.id !== n.id))}
                     >
@@ -898,57 +919,6 @@ export function AccountView({ section }: { section: string }) {
                   </Button>
                 </div>
 
-                <div className="rounded-xl border border-border bg-white p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-bold text-foreground">Redeem an offer code</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Enter or paste any promo code to apply it to your cart or claim a bonus.
-                      </p>
-                    </div>
-                    {appliedPromo && (
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary text-primary text-xs font-semibold">
-                        Active: {appliedPromo}
-                        <button
-                          type="button"
-                          className="text-primary/80 hover:text-primary cursor-pointer"
-                          aria-label="Remove applied offer"
-                          onClick={() => {
-                            setAppliedPromo(null);
-                            toast.info("Offer code removed.");
-                          }}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                  <form
-                    className="flex flex-col sm:flex-row gap-2.5"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const res = applyPromo(promoInput);
-                      if (res.ok) {
-                        toast.success(res.message);
-                        setPromoInput("");
-                      } else {
-                        toast.error(res.message);
-                      }
-                    }}
-                  >
-                    <input
-                      aria-label="Offer code"
-                      placeholder="Paste offer code (e.g. FRESH20, WELCOME100, BONUS200)"
-                      value={promoInput}
-                      onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                      className="flex-1 uppercase tracking-wider text-xs"
-                    />
-                    <Button type="submit" className="shrink-0 sm:px-6">
-                      Apply code
-                    </Button>
-                  </form>
-                </div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {PROMO_OFFERS.map((offer) => {
                     const isActive = appliedPromo === offer.code;
@@ -972,11 +942,11 @@ export function AccountView({ section }: { section: string }) {
                             {offer.desc}
                           </p>
                         </div>
-                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-border">
                           <code className="px-2.5 py-1 rounded bg-muted text-xs font-bold tracking-wider text-foreground">
                             {offer.code}
                           </code>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 ml-auto">
                             <Button
                               type="button"
                               variant="outline"
@@ -1015,16 +985,24 @@ export function AccountView({ section }: { section: string }) {
               </div>
             ) : section === "referrals" ? (
               <>
-                <div className="bg-peach p-8 rounded-lg">
-                  <UsersRound size={35} className="text-primary" />
-                  <h2 className="text-2xl mt-5">Good things are better shared.</h2>
-                  <p className="text-sm text-muted-foreground mt-4 max-w-lg leading-7">
+                <div className="bg-peach p-5 sm:p-8 rounded-xl sm:rounded-lg">
+                  <UsersRound size={32} className="text-primary" />
+                  <h2 className="text-xl sm:text-2xl mt-4 sm:mt-5">
+                    Good things are better shared.
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-3 sm:mt-4 max-w-lg leading-6 sm:leading-7">
                     Invite a friend to Dovan. When they place their first order, you both receive
                     200 demo reward points.
                   </p>
-                  <div className="flex gap-3 mt-6 max-w-sm">
-                    <input aria-label="Referral code" value="DOVAN-ABISHEK" readOnly />
+                  <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 mt-5 sm:mt-6 max-w-sm">
+                    <input
+                      aria-label="Referral code"
+                      value="DOVAN-ABISHEK"
+                      readOnly
+                      className="w-full"
+                    />
                     <Button
+                      className="w-full sm:w-auto shrink-0"
                       onClick={async () => {
                         try {
                           await navigator.clipboard.writeText("DOVAN-ABISHEK");
@@ -1054,20 +1032,23 @@ export function AccountView({ section }: { section: string }) {
               </>
             ) : section === "support" ? (
               <>
-                <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
                   <p className="text-sm text-muted-foreground">
                     A little help, whenever you need it.
                   </p>
-                  <div className="flex items-center gap-2.5">
+                  <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto">
                     <Button
                       variant="outline"
-                      className="shadow-none"
+                      className="shadow-none w-full sm:w-auto"
                       onClick={() => setActiveSupportPanel("chat")}
                     >
                       <MessageCircle />
                       Live chat
                     </Button>
-                    <Button onClick={() => setActiveSupportPanel("ticket")}>
+                    <Button
+                      className="w-full sm:w-auto"
+                      onClick={() => setActiveSupportPanel("ticket")}
+                    >
                       <Plus />
                       New ticket
                     </Button>
@@ -1075,7 +1056,7 @@ export function AccountView({ section }: { section: string }) {
                 </div>
                 {tickets.map((t) => (
                   <div
-                    className="record-card flex flex-wrap items-center justify-between gap-4 hover:border-primary/50 transition-colors"
+                    className="record-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-primary/50 transition-colors"
                     key={t.id}
                   >
                     <div className="space-y-1 min-w-0 flex-1">
@@ -1083,14 +1064,16 @@ export function AccountView({ section }: { section: string }) {
                         <h3 className="font-semibold text-foreground">{t.subject}</h3>
                         <Status value={t.status} />
                       </div>
-                      <p className="text-xs text-muted-foreground truncate max-w-xl">{t.message}</p>
+                      <p className="text-xs text-muted-foreground break-words sm:truncate max-w-xl">
+                        {t.message}
+                      </p>
                       <p className="text-[11px] text-muted-foreground">
                         {t.id} · {t.date}
                       </p>
                     </div>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0 self-start sm:self-center py-1"
                       onClick={() => setTicketDetail(t)}
                     >
                       Open ticket
@@ -1119,123 +1102,13 @@ export function AccountView({ section }: { section: string }) {
                   </details>
                 ))}
               </>
+            ) : section === "personal-info" ? (
+              <PersonalInfoSection />
+            ) : section === "edit-profile" ? (
+              <EditProfileSection />
             ) : (
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
                 <div className="xl:col-span-7 space-y-8">
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <div>
-                        <h3 className="text-base font-bold text-foreground">
-                          Personal information
-                        </h3>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Your account identity and default delivery city.
-                        </p>
-                      </div>
-                      {!editingProfile && (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
-                          onClick={() => {
-                            setDraftProfile(profile);
-                            setDraftLocation(location);
-                            setEditingProfile(true);
-                          }}
-                        >
-                          <Pencil size={13} />
-                          Edit
-                        </button>
-                      )}
-                    </div>
-
-                    {!editingProfile ? (
-                      <dl className="divide-y divide-border border-y border-border text-sm">
-                        {[
-                          ["Full name", profile.name],
-                          ["Email address", profile.email],
-                          ["Phone number", profile.phone],
-                          ["Delivery city", location],
-                        ].map(([label, value]) => (
-                          <div key={label} className="flex justify-between gap-4 py-3.5">
-                            <dt className="text-foreground font-bold">{label}</dt>
-                            <dd className="font-semibold text-foreground text-right">{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    ) : (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          setProfile(draftProfile);
-                          setLocation(draftLocation);
-                          setEditingProfile(false);
-                          toast.success("Personal information updated.");
-                        }}
-                      >
-                        <div className="form-grid">
-                          {(
-                            [
-                              ["name", "Full name", "text"],
-                              ["email", "Email address", "email"],
-                              ["phone", "Phone number", "text"],
-                            ] as const
-                          ).map(([key, label, type]) => (
-                            <label key={key} className="form-field">
-                              {label}
-                              <input
-                                required
-                                type={type}
-                                value={draftProfile[key]}
-                                onChange={(e) =>
-                                  setDraftProfile({ ...draftProfile, [key]: e.target.value })
-                                }
-                                {...(key === "phone" ? { pattern: "[0-9]{10}" } : { minLength: 2 })}
-                              />
-                            </label>
-                          ))}
-                          <label className="form-field">
-                            Delivery city
-                            <select
-                              value={draftLocation}
-                              onChange={(e) => setDraftLocation(e.target.value)}
-                            >
-                              {["Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara"].map((city) => (
-                                <option key={city} value={city}>
-                                  {city}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        </div>
-                        <div className="mt-6 flex justify-end gap-2 pt-4 border-t border-border">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => {
-                              setDraftProfile(profile);
-                              setDraftLocation(location);
-                              setEditingProfile(false);
-                            }}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            type="submit"
-                            disabled={
-                              draftProfile.name === profile.name &&
-                              draftProfile.email === profile.email &&
-                              draftProfile.phone === profile.phone &&
-                              draftLocation === location
-                            }
-                          >
-                            Save changes
-                            <Check size={15} />
-                          </Button>
-                        </div>
-                      </form>
-                    )}
-                  </div>
-
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-4">
                       <div>
@@ -1339,10 +1212,11 @@ export function AccountView({ section }: { section: string }) {
                             <p className="text-xs text-destructive">Passwords do not match.</p>
                           )}
                         </div>
-                        <div className="mt-6 flex justify-end gap-2 pt-4 border-t border-border">
+                        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-border">
                           <Button
                             type="button"
                             variant="ghost"
+                            className="w-full sm:w-auto"
                             onClick={() => {
                               setCurrentPassword("");
                               setNewPassword("");
@@ -1355,6 +1229,7 @@ export function AccountView({ section }: { section: string }) {
                           </Button>
                           <Button
                             type="submit"
+                            className="w-full sm:w-auto"
                             disabled={
                               !currentPassword ||
                               newPassword.length < 8 ||
@@ -1385,7 +1260,7 @@ export function AccountView({ section }: { section: string }) {
                     const k = key as keyof typeof preference;
                     return (
                       <label
-                        className="flex items-center justify-between border-b border-border py-4 text-sm cursor-pointer"
+                        className="flex items-center justify-between gap-4 border-b border-border py-4 min-h-[52px] text-sm cursor-pointer"
                         key={key}
                       >
                         <span>{label}</span>

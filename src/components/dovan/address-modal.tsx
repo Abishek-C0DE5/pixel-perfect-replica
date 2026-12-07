@@ -327,18 +327,20 @@ type FormErrors = Partial<
   Record<"label" | "name" | "phone" | "province" | "municipality" | "district" | "tole", string>
 >;
 
-export function AddressModal({
+export function AddressForm({
   initialAddress,
   defaultName = "",
   defaultPhone = "",
-  onClose,
+  onCancel,
   onSave,
+  inline = false,
 }: {
   initialAddress?: SavedAddress | null;
   defaultName?: string;
   defaultPhone?: string;
-  onClose: () => void;
+  onCancel?: () => void;
   onSave: (payload: Omit<SavedAddress, "id">, existingId?: number) => void;
+  inline?: boolean;
 }) {
   const [label, setLabel] = useState(initialAddress?.label || "Home");
   const [name, setName] = useState(initialAddress?.name ?? defaultName);
@@ -484,8 +486,7 @@ export function AddressModal({
     );
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const submitAddress = () => {
     const nextErrors: FormErrors = {};
     const cleanPhone = phone.replace(/[\s-]+/g, "");
 
@@ -533,12 +534,8 @@ export function AddressModal({
     );
   };
 
-  return (
-    <Modal
-      title={initialAddress ? "Edit delivery address" : "Add a delivery address"}
-      close={onClose}
-    >
-      <form className="space-y-3.5" noValidate onSubmit={handleSubmit}>
+  const fieldsContent = (
+    <>
         {/* 1. Address Label */}
         <div className="form-field">
           <span className="text-xs font-medium text-foreground">
@@ -730,11 +727,66 @@ export function AddressModal({
         </div>
 
         {/* 10. Save Address Button */}
-        <Button type="submit" className="w-full mt-2">
-          {initialAddress ? "Update Address" : "Save Address"}
-          <Check />
-        </Button>
-      </form>
+        <div className={inline ? "flex flex-col sm:flex-row gap-2.5 pt-2" : "pt-2"}>
+          <Button
+            type={inline ? "button" : "submit"}
+            onClick={inline ? submitAddress : undefined}
+            className={inline ? "flex-1" : "w-full"}
+          >
+            {initialAddress ? "Update Address" : "Save Address"}
+            <Check />
+          </Button>
+          {inline && onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+        </div>
+    </>
+  );
+
+  if (inline) {
+    return <div className="space-y-3.5">{fieldsContent}</div>;
+  }
+
+  return (
+    <form
+      className="space-y-3.5"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitAddress();
+      }}
+    >
+      {fieldsContent}
+    </form>
+  );
+}
+
+export function AddressModal({
+  initialAddress,
+  defaultName = "",
+  defaultPhone = "",
+  onClose,
+  onSave,
+}: {
+  initialAddress?: SavedAddress | null;
+  defaultName?: string;
+  defaultPhone?: string;
+  onClose: () => void;
+  onSave: (payload: Omit<SavedAddress, "id">, existingId?: number) => void;
+}) {
+  return (
+    <Modal
+      title={initialAddress ? "Edit delivery address" : "Add a delivery address"}
+      close={onClose}
+    >
+      <AddressForm
+        initialAddress={initialAddress}
+        defaultName={defaultName}
+        defaultPhone={defaultPhone}
+        onSave={onSave}
+      />
     </Modal>
   );
 }

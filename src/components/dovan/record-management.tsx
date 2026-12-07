@@ -184,8 +184,8 @@ export function RecordManagement({
   const viewRows = results.slice((page - 1) * 7, page * 7);
   const controls = (
     <>
-      <div className="admin-toolbar-search !w-[220px] !flex-none">
-        <Search size={14} />
+      <div className="admin-toolbar-search flex-1 min-w-[140px] max-w-[210px] md:!w-[220px] md:!flex-none !h-8 md:!h-9">
+        <Search size={13} />
         <input
           placeholder={`Search ${titleOf(section).toLowerCase()}...`}
           aria-label="Search records"
@@ -205,7 +205,7 @@ export function RecordManagement({
       >
         <SelectTrigger
           aria-label="Filter record status"
-          className="h-9 w-[145px] bg-background text-xs"
+          className="h-8 md:h-9 w-auto min-w-[118px] md:w-[145px] bg-background text-xs"
         >
           <SelectValue placeholder="All statuses" />
         </SelectTrigger>
@@ -221,8 +221,12 @@ export function RecordManagement({
         </SelectContent>
       </Select>
       {canCreate && (
-        <Button size="sm" className="h-9 shrink-0" onClick={() => setAdding(true)}>
-          <Plus size={14} />
+        <Button
+          size="sm"
+          className="h-8 md:h-9 px-2.5 text-xs w-fit shrink-0"
+          onClick={() => setAdding(true)}
+        >
+          <Plus size={13} />
           {cols.addLabel}
         </Button>
       )}
@@ -233,8 +237,8 @@ export function RecordManagement({
     <>
       <div className="admin-flat-section">
         {hideHeader ? (
-          <div className="admin-toolbar">
-            <div className="admin-toolbar-search">
+          <div className="admin-toolbar !flex !flex-wrap items-center gap-2">
+            <div className="admin-toolbar-search flex-1 min-w-[140px] max-w-[210px] sm:!w-[220px] !h-8 md:!h-9">
               <Search size={14} />
               <input
                 placeholder={`Search ${titleOf(section).toLowerCase()}...`}
@@ -288,7 +292,9 @@ export function RecordManagement({
                   "Storefront catalog, operations, and community management."}
               </p>
             </div>
-            <div className="admin-header-controls">{controls}</div>
+            <div className="admin-header-controls !flex !flex-wrap items-center gap-2 w-full md:w-auto">
+              {controls}
+            </div>
           </div>
         )}
         <div className="admin-table-wrap">

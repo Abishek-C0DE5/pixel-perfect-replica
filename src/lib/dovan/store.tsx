@@ -23,6 +23,9 @@ export type DemoProfile = {
   name: string;
   email: string;
   phone: string;
+  username?: string;
+  gender?: string;
+  avatarUrl?: string;
 };
 
 export type ProductQuestion = {
@@ -159,6 +162,8 @@ const initialProfile: DemoProfile = {
   name: "Abishek Stha",
   email: "abishek.stha@example.com",
   phone: "9841234567",
+  username: "abishek.stha",
+  gender: "Prefer not to say",
 };
 
 type Store = {

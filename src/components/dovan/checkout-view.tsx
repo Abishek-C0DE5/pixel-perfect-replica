@@ -10,25 +10,52 @@ import {
   Truck,
   CreditCard,
   Banknote,
+  MapPin,
+  Pencil,
+  Plus,
   Smartphone,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/dovan/shared";
+import { AddressForm } from "@/components/dovan/address-modal";
 import { OrderSummary } from "./cart-view";
-import { useDemo } from "@/lib/dovan/store";
+import { useDemo, type SavedAddress } from "@/lib/dovan/store";
 import { cartTotal, money } from "@/lib/dovan/catalog";
 
+function toCheckoutAddress(saved: SavedAddress, note = "") {
+  const streetLine =
+    [saved.street, saved.tole].filter(Boolean).join(", ") || saved.address;
+  const cityLine = saved.municipality ?? saved.district ?? "Kathmandu";
+  return {
+    name: saved.name,
+    phone: saved.phone,
+    street: streetLine,
+    city: cityLine,
+    note,
+  };
+}
+
 export function CheckoutView() {
-  const { cart, products, clearCart, setOrders } = useDemo();
+  const { cart, products, clearCart, setOrders, addresses, setAddresses, profile } =
+    useDemo();
   const [step, setStep] = useState(0);
-  const [address, setAddress] = useState({
-    name: "Abishek Stha",
-    phone: "9841234567",
-    street: "House 24, Lazimpat Road",
-    city: "Kathmandu",
-    note: "",
-  });
+  const [selectedAddressId, setSelectedAddressId] = useState<number | null>(
+    () => addresses[0]?.id ?? null,
+  );
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<SavedAddress | null>(null);
+  const [address, setAddress] = useState(() =>
+    addresses[0]
+      ? toCheckoutAddress(addresses[0])
+      : {
+          name: profile.name,
+          phone: profile.phone,
+          street: "",
+          city: "Kathmandu",
+          note: "",
+        },
+  );
   const [slot, setSlot] = useState("Today · 4:00 PM – 6:00 PM");
   const [payment, setPayment] = useState("Cash on delivery");
   const [confirmed, setConfirmed] = useState("");
@@ -135,9 +162,16 @@ export function CheckoutView() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (step === 0 && !/^\d{10}$/.test(address.phone)) {
-                toast.error("Enter a valid 10-digit phone number.");
-                return;
+              if (step === 0) {
+                if (addresses.length === 0 || !address.street || !address.city) {
+                  toast.error("Please add or select a delivery address.");
+                  setAddressModalOpen(true);
+                  return;
+                }
+                if (!/^\d{10}$/.test(address.phone)) {
+                  toast.error("Selected address needs a valid 10-digit phone number.");
+                  return;
+                }
               }
               if (step < 2) setStep(step + 1);
               else place();
@@ -145,39 +179,167 @@ export function CheckoutView() {
           >
             {step === 0 ? (
               <>
-                <h2 className="text-lg mb-6">Where shall we deliver?</h2>
-                <div className="form-grid">
-                  {[
-                    ["name", "Full name"],
-                    ["phone", "Phone number"],
-                    ["street", "Street address"],
-                    ["city", "City"],
-                  ].map(([key, label]) => {
-                    const k = key as keyof typeof address;
-                    return (
-                      <label className="form-field" key={key}>
-                        {label}
-                        <input
-                          required
-                          value={address[k]}
-                          onChange={(e) => setAddress({ ...address, [k]: e.target.value })}
-                          {...(key === "phone"
-                            ? { inputMode: "tel" as const, pattern: "[0-9]{10}" }
-                            : { minLength: 2 })}
-                        />
-                      </label>
-                    );
-                  })}
-                  <label className="form-field md:col-span-2">
-                    Delivery instructions (optional)
-                    <textarea
-                      value={address.note}
-                      onChange={(e) => setAddress({ ...address, note: e.target.value })}
-                      placeholder="A landmark or anything we should know"
-                      rows={3}
-                    />
-                  </label>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div>
+                    <h2 className="text-lg">Where shall we deliver?</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Choose a saved address from your profile or add a new one.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditingAddress(null);
+                      setAddressModalOpen(true);
+                    }}
+                  >
+                    <Plus size={14} />
+                    Add new address
+                  </Button>
                 </div>
+
+                {addressModalOpen ? (
+                  <div className="rounded-xl border border-border bg-white p-5 mb-6">
+                    <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-border">
+                      <h3 className="text-sm font-bold text-foreground">
+                        {editingAddress ? "Edit delivery address" : "Add a delivery address"}
+                      </h3>
+                    </div>
+                    <AddressForm
+                      inline
+                      key={editingAddress?.id ?? "new"}
+                      initialAddress={editingAddress}
+                      defaultName={profile.name}
+                      defaultPhone={profile.phone}
+                      onCancel={() => {
+                        setAddressModalOpen(false);
+                        setEditingAddress(null);
+                      }}
+                      onSave={(payload, existingId) => {
+                        if (existingId !== undefined) {
+                          const updated: SavedAddress = { ...payload, id: existingId };
+                          setAddresses((prev) =>
+                            prev.map((item) => (item.id === existingId ? updated : item)),
+                          );
+                          setSelectedAddressId(existingId);
+                          setAddress((prev) => toCheckoutAddress(updated, prev.note));
+                          toast.success("Delivery address updated.");
+                        } else {
+                          const newSaved: SavedAddress = { ...payload, id: Date.now() };
+                          setAddresses((prev) => [...prev, newSaved]);
+                          setSelectedAddressId(newSaved.id);
+                          setAddress((prev) => toCheckoutAddress(newSaved, prev.note));
+                          toast.success("Delivery address saved to your profile.");
+                        }
+                        setAddressModalOpen(false);
+                        setEditingAddress(null);
+                      }}
+                    />
+                  </div>
+                ) : addresses.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border bg-white p-6 text-center mb-6">
+                    <MapPin size={24} className="mx-auto text-primary mb-2" />
+                    <p className="text-sm font-semibold text-foreground">No saved addresses yet</p>
+                    <p className="text-xs text-muted-foreground mt-1 mb-4">
+                      Add a delivery address using Province, District, Municipality, or GPS.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setEditingAddress(null);
+                        setAddressModalOpen(true);
+                      }}
+                    >
+                      <Plus size={14} />
+                      Add delivery address
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    {addresses.map((saved, idx) => {
+                      const isSelected = selectedAddressId === saved.id;
+                      return (
+                        <div
+                          key={saved.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => {
+                            setSelectedAddressId(saved.id);
+                            setAddress((prev) => toCheckoutAddress(saved, prev.note));
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedAddressId(saved.id);
+                              setAddress((prev) => toCheckoutAddress(saved, prev.note));
+                            }
+                          }}
+                          className={`text-left rounded-xl border p-4 transition-all cursor-pointer ${
+                            isSelected
+                              ? "border-primary bg-white ring-1 ring-primary/25"
+                              : "border-border bg-white hover:border-foreground/25"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <MapPin size={15} className="text-primary shrink-0" />
+                              <span className="text-sm font-bold text-foreground truncate">
+                                {saved.label}
+                              </span>
+                              {idx === 0 && (
+                                <span className="px-2 py-0.5 rounded-full bg-secondary text-primary text-[10px] font-semibold">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                aria-label={`Edit ${saved.label}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingAddress(saved);
+                                  setAddressModalOpen(true);
+                                }}
+                                className="h-6 w-6 rounded-full grid place-items-center text-muted-foreground hover:text-foreground hover:bg-muted"
+                              >
+                                <Pencil size={12} />
+                              </button>
+                              <span
+                                className={`h-4 w-4 rounded-full border grid place-items-center ${
+                                  isSelected
+                                    ? "border-primary bg-primary text-primary-foreground"
+                                    : "border-border bg-white"
+                                }`}
+                              >
+                                {isSelected && <Check size={10} />}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-xs font-medium text-foreground mt-2">
+                            {saved.name} · {saved.phone}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                            {saved.address}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <label className="form-field">
+                  Delivery instructions (optional)
+                  <textarea
+                    value={address.note}
+                    onChange={(e) => setAddress({ ...address, note: e.target.value })}
+                    placeholder="A landmark or anything we should know"
+                    rows={3}
+                  />
+                </label>
               </>
             ) : step === 1 ? (
               <>

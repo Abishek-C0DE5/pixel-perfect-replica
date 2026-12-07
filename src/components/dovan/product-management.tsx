@@ -270,9 +270,9 @@ export function ProductManagement({
     <>
       <div className={isAdmin ? "admin-flat-section" : "space-y-3"}>
         {role === "seller" ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3">
             <div
-              className="tabs !m-0 !border-b-0 overflow-x-auto"
+              className="tabs !m-0 !border-b-0 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               role="tablist"
               aria-label="Product approval status"
             >
@@ -299,9 +299,9 @@ export function ProductManagement({
                 );
               })}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 w-full md:w-auto">
               <input
-                className="h-10 w-[220px]"
+                className="h-8 md:h-9 flex-1 min-w-[140px] max-w-[210px] md:w-[220px] md:flex-none text-xs"
                 placeholder="Search products..."
                 aria-label="Search management products"
                 value={q}
@@ -310,8 +310,8 @@ export function ProductManagement({
                   setPage(1);
                 }}
               />
-              <Button className="h-10 shrink-0" onClick={() => setAdding(true)}>
-                <Plus />
+              <Button size="sm" className="h-8 px-2.5 text-xs w-fit shrink-0" onClick={() => setAdding(true)}>
+                <Plus size={13} />
                 Add product
               </Button>
             </div>
@@ -322,18 +322,28 @@ export function ProductManagement({
               <h1>Products</h1>
               <p>{adminSectionMeta["products"]?.description}</p>
             </div>
-            <div className="admin-header-controls">
-              <div className="admin-toolbar-search !w-[220px] !flex-none">
-                <Search size={14} />
-                <input
-                  placeholder="Search products or categories..."
-                  aria-label="Search management products"
-                  value={q}
-                  onChange={(e) => {
-                    setQ(e.target.value);
-                    setPage(1);
-                  }}
-                />
+            <div className="admin-header-controls !flex !flex-wrap items-center gap-2 w-full md:w-auto">
+              <div className="flex items-center gap-2 w-full md:contents">
+                <div className="admin-toolbar-search flex-1 min-w-[140px] max-w-[210px] md:!w-[220px] md:!flex-none !h-8 md:!h-9">
+                  <Search size={13} />
+                  <input
+                    placeholder="Search products..."
+                    aria-label="Search management products"
+                    value={q}
+                    onChange={(e) => {
+                      setQ(e.target.value);
+                      setPage(1);
+                    }}
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  className="h-8 px-2.5 text-xs w-fit shrink-0 md:order-last"
+                  onClick={() => setAdding(true)}
+                >
+                  <Plus size={13} />
+                  Add product
+                </Button>
               </div>
               <Select
                 value={status}
@@ -344,7 +354,7 @@ export function ProductManagement({
               >
                 <SelectTrigger
                   aria-label="Product status filter"
-                  className="h-9 w-[135px] bg-background text-xs"
+                  className="h-8 w-auto min-w-[120px] md:w-[135px] bg-background text-xs"
                 >
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
@@ -372,7 +382,7 @@ export function ProductManagement({
               >
                 <SelectTrigger
                   aria-label="Sort products"
-                  className="h-9 w-[145px] bg-background text-xs"
+                  className="h-8 w-auto min-w-[125px] md:w-[145px] bg-background text-xs"
                 >
                   <SelectValue placeholder="Sort: Default" />
                 </SelectTrigger>
@@ -394,14 +404,94 @@ export function ProductManagement({
                   </SelectItem>
                 </SelectContent>
               </Select>
-              <Button size="sm" className="h-9 shrink-0" onClick={() => setAdding(true)}>
-                <Plus size={14} />
-                Add product
-              </Button>
             </div>
           </div>
         )}
-        <div className={isAdmin ? "admin-table-wrap" : "table-wrap"}>
+        {/* Mobile Product Cards */}
+        <div className="md:hidden space-y-3">
+          {rows.map((p) => (
+            <div
+              key={p.id}
+              className="rounded-2xl border border-border bg-white p-3.5 space-y-3"
+            >
+              <div className="flex items-start gap-3">
+                <img
+                  src={productImages[p.image]}
+                  alt={p.name}
+                  width={44}
+                  height={44}
+                  className="w-11 h-11 rounded-lg object-contain border border-border/60 p-1 shrink-0 bg-white"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-foreground leading-snug truncate">
+                        {p.name}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        {p.unit} · {p.category}
+                      </p>
+                    </div>
+                    <Status value={p.status} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border/70">
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="font-bold text-foreground">{money(p.price)}</span>
+                  <span className={p.stock < 20 ? "text-warning font-medium" : "text-muted-foreground"}>
+                    {p.stock} units
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  {role === "admin" && p.status === "Pending" && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label={`Approve ${p.name}`}
+                        onClick={() => update(p.id, "Approved")}
+                      >
+                        <Check size={15} className="text-primary" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label={`Reject ${p.name}`}
+                        onClick={() => update(p.id, "Rejected")}
+                      >
+                        <X size={15} className="text-destructive" />
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-8 w-8"
+                    aria-label={`Edit ${p.name}`}
+                    onClick={() => setEditing(p)}
+                  >
+                    <Pencil size={15} />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-8 w-8"
+                    aria-label={`Delete ${p.name}`}
+                    onClick={() => setRemoving(p)}
+                  >
+                    <Trash2 size={15} className="text-muted-foreground" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={`hidden md:block ${isAdmin ? "admin-table-wrap" : "table-wrap"}`}>
           <table className={isAdmin ? "admin-table" : "data-table"}>
             <thead>
               <tr>

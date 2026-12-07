@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 export const accountSectionLabels: Record<string, string> = {
   profile: "My profile",
+  "personal-info": "Personal Information",
+  "edit-profile": "Edit profile",
   addresses: "Saved addresses",
   orders: "My orders",
   favorites: "Favorites",

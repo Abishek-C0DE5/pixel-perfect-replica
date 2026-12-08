@@ -12,6 +12,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ProductGrid, Empty, shopHref, type ShopSearch } from "@/components/dovan/shared";
+import {
+  countActiveFilters,
+  MobileFilterSheet,
+  type AvailabilityFilter,
+  type FilterValues,
+} from "@/components/dovan/mobile-filter-sheet";
 import { useDemo } from "@/lib/dovan/store";
 import { categories, money } from "@/lib/dovan/catalog";
 
@@ -32,13 +38,24 @@ export function ShopView() {
     ...(sortParam ? { sort: sortParam } : {}),
   };
 
+  const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(500);
-  const [available, setAvailable] = useState(false);
-  const [rated, setRated] = useState(false);
+  const [availability, setAvailability] = useState<AvailabilityFilter>("all");
+  const [minRating, setMinRating] = useState(0);
   const [filters, setFilters] = useState(false);
   const [page, setPage] = useState(1);
   const sort = params.sort ?? "featured";
-  const filterKey = `${q ?? ""}|${category ?? ""}|${deals ?? ""}|${sort}|${maxPrice}|${available}|${rated}|${page}`;
+  const filterKey = `${q ?? ""}|${category ?? ""}|${deals ?? ""}|${sort}|${minPrice}|${maxPrice}|${availability}|${minRating}|${page}`;
+
+  const currentFilters: FilterValues = {
+    category,
+    minPrice,
+    maxPrice,
+    availability,
+    minRating,
+    deals,
+  };
+  const activeFilterCount = countActiveFilters(currentFilters);
 
   const filtered = products
     .filter(
@@ -46,9 +63,11 @@ export function ShopView() {
         p.status === "Approved" &&
         (!params.category || p.category === params.category) &&
         (!params.q || p.name.toLowerCase().includes(params.q.toLowerCase())) &&
+        p.price >= minPrice &&
         p.price <= maxPrice &&
-        (!available || p.stock > 0) &&
-        (!rated || p.rating >= 4.8) &&
+        (availability === "all" ||
+          (availability === "in-stock" ? p.stock > 0 : p.stock === 0)) &&
+        (minRating === 0 || p.rating >= minRating) &&
         (!params.deals || p.original > p.price),
     )
     .sort((a, b) =>
@@ -80,7 +99,7 @@ export function ShopView() {
         Good food, thoughtful essentials, and your next favorite find.
       </p>
       <div className="listing-layout">
-        <aside className={`listing-filters ${filters ? "open" : ""}`}>
+        <aside className="listing-filters hidden md:block">
           <div className="filter-block pt-0">
             <h3>Categories</h3>
             <label>
@@ -132,9 +151,9 @@ export function ShopView() {
             <label>
               <input
                 type="checkbox"
-                checked={available}
+                checked={availability === "in-stock"}
                 onChange={(e) => {
-                  setAvailable(e.target.checked);
+                  setAvailability(e.target.checked ? "in-stock" : "all");
                   setPage(1);
                 }}
               />
@@ -143,9 +162,9 @@ export function ShopView() {
             <label>
               <input
                 type="checkbox"
-                checked={rated}
+                checked={minRating >= 4.8}
                 onChange={(e) => {
-                  setRated(e.target.checked);
+                  setMinRating(e.target.checked ? 4.8 : 0);
                   setPage(1);
                 }}
               />
@@ -156,9 +175,10 @@ export function ShopView() {
             variant="ghost"
             className="mt-3 text-xs"
             onClick={() => {
+              setMinPrice(0);
               setMaxPrice(500);
-              setAvailable(false);
-              setRated(false);
+              setAvailability("all");
+              setMinRating(0);
               update({});
             }}
           >
@@ -171,11 +191,16 @@ export function ShopView() {
             <Button
               variant="outline"
               size="sm"
-              className="md:hidden"
-              onClick={() => setFilters(!filters)}
+              className="md:hidden h-9 rounded-lg gap-1.5"
+              onClick={() => setFilters(true)}
             >
-              <SlidersHorizontal />
+              <SlidersHorizontal size={14} />
               Filters
+              {activeFilterCount > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold leading-none">
+                  {activeFilterCount}
+                </span>
+              )}
             </Button>
             <Select value={sort} onValueChange={(nextSort) => update({ ...params, sort: nextSort })}>
               <SelectTrigger
@@ -240,6 +265,26 @@ export function ShopView() {
           </div>
         </section>
       </div>
+      <MobileFilterSheet
+        open={filters}
+        onClose={() => setFilters(false)}
+        values={currentFilters}
+        products={products}
+        searchQuery={params.q}
+        onApply={(next) => {
+          setMinPrice(next.minPrice);
+          setMaxPrice(next.maxPrice);
+          setAvailability(next.availability);
+          setMinRating(next.minRating);
+          const nextSearch: ShopSearch = {
+            ...(q ? { q } : {}),
+            ...(next.category ? { category: next.category } : {}),
+            ...(next.deals ? { deals: true } : {}),
+            ...(sortParam ? { sort: sortParam } : {}),
+          };
+          update(nextSearch);
+        }}
+      />
     </main>
   );
 }
